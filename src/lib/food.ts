@@ -1,7 +1,7 @@
 import manifest from "@/generated/food-manifest.json";
 
 type FoodEntry = { w: number; h: number; sizes: [number, number] };
-const entries = manifest as Record<string, FoodEntry>;
+const entries = manifest as unknown as Record<string, FoodEntry>;
 
 export function hasFood(name: string): boolean {
   return name in entries;
