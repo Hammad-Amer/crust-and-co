@@ -93,7 +93,8 @@ export default function PizzaBuilder({ search }: { search: string }) {
 
   const price = linePrice(config, dealId);
   const totalCents = price.unitCents - price.discountCents;
-  const editing = Boolean(edit.id);
+  // Edit copy only once the cart has confirmed the item exists, so an unknown ?edit id never flashes it.
+  const editing = edit.resolved && Boolean(edit.id);
 
   const onAdd = () => {
     const appliedDeal = price.dealApplied ? dealId : undefined;

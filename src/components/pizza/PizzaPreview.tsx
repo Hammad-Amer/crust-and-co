@@ -24,7 +24,14 @@ const FADE: Transition = { duration: 0.22, ease: "easeOut" };
 const SIZE_SPRING: Transition = { type: "spring", stiffness: 260, damping: 24 };
 const DROP_SPRING = { type: "spring", stiffness: 500, damping: 26 } as const;
 const LIFT: Transition = { duration: 0.15, ease: "easeIn" };
+const GLIDE: Transition = { duration: 0.3, ease: "easeOut" };
 const INSTANT: Transition = { duration: 0 };
+
+/**
+ * Rounded so the SSR transform strings survive the browser's CSS number normalisation unchanged
+ * (long decimals get shortened on parse, which shows up as a hydration mismatch).
+ */
+const round = (v: number, digits: number) => Math.round(v * 10 ** digits) / 10 ** digits;
 
 const imageOf = <T extends string>(opts: { id: T; image?: string }[], id: T) =>
   opts.find((o) => o.id === id)?.image;
@@ -44,7 +51,15 @@ export default function PizzaPreview({ config }: { config: PizzaConfig }) {
   const placements = placeToppings(config.toppings).map((p) => {
     const index = seen.get(p.topping) ?? 0;
     seen.set(p.topping, index + 1);
-    return { ...p, index };
+    return {
+      ...p,
+      index,
+      xPct: round(p.x * cheeseR, 2),
+      yPct: round(p.y * cheeseR, 2),
+      rotation: round(p.rotation, 1),
+      scale: round(p.scale, 3),
+      enterScale: round(1.25 * p.scale, 3),
+    };
   });
 
   return (
@@ -103,38 +118,40 @@ export default function PizzaPreview({ config }: { config: PizzaConfig }) {
               const name = `top-${p.topping}`;
               const width = TOPPING_WIDTH[p.topping] ?? DEFAULT_TOPPING_WIDTH;
               return (
-                <div
+                // Stage-sized wrapper: translate % is of the stage, so the piece's offset from the centre
+                // is a pure transform and glides (or snaps, with reduced motion) when the crust changes.
+                <motion.div
                   key={p.key}
-                  className="absolute"
-                  style={{
-                    left: `${50 + p.x * cheeseR}%`,
-                    top: `${50 + p.y * cheeseR}%`,
-                    width: `${width}%`,
-                    aspectRatio: `1 / ${foodRatio(name)}`,
-                    transform: "translate(-50%, -50%)",
-                    transition: reduce ? "none" : "left 300ms ease, top 300ms ease",
-                  }}
+                  className="pointer-events-none absolute inset-0"
+                  initial={false}
+                  animate={{ x: `${p.xPct}%`, y: `${p.yPct}%` }}
+                  transition={t(GLIDE)}
                 >
-                  <motion.div
-                    className="h-full w-full"
-                    initial={{ y: -24, scale: 1.25 * p.scale, rotate: p.rotation, opacity: 0 }}
-                    animate={{
-                      y: 0,
-                      scale: p.scale,
-                      rotate: p.rotation,
-                      opacity: 1,
-                      transition: reduce ? INSTANT : { ...DROP_SPRING, delay: p.index * 0.04 },
-                    }}
-                    exit={{ y: -12, opacity: 0, transition: t(LIFT) }}
+                  <div
+                    className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+                    style={{ width: `${width}%`, aspectRatio: `1 / ${foodRatio(name)}` }}
                   >
-                    <FoodImage
-                      name={name}
-                      sizes={TOPPING_SIZES}
+                    <motion.div
                       className="h-full w-full"
-                      style={{ filter: TOPPING_SHADOW }}
-                    />
-                  </motion.div>
-                </div>
+                      initial={{ y: -24, scale: p.enterScale, rotate: p.rotation, opacity: 0 }}
+                      animate={{
+                        y: 0,
+                        scale: p.scale,
+                        rotate: p.rotation,
+                        opacity: 1,
+                        transition: reduce ? INSTANT : { ...DROP_SPRING, delay: p.index * 0.04 },
+                      }}
+                      exit={{ y: -12, opacity: 0, transition: t(LIFT) }}
+                    >
+                      <FoodImage
+                        name={name}
+                        sizes={TOPPING_SIZES}
+                        className="h-full w-full"
+                        style={{ filter: TOPPING_SHADOW }}
+                      />
+                    </motion.div>
+                  </div>
+                </motion.div>
               );
             })}
           </AnimatePresence>
