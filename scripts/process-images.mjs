@@ -33,71 +33,77 @@ const manifest = {};
 const rows = [];
 
 for (const file of files) {
-  const ext = path.extname(file);
-  const raw = path.basename(file, ext);
-  const name = ALIASES[raw] ?? raw;
-  const isJpeg = /\.jpe?g$/i.test(ext);
+  try {
+    const ext = path.extname(file);
+    const raw = path.basename(file, ext);
+    const name = ALIASES[raw] ?? raw;
+    const isJpeg = /\.jpe?g$/i.test(ext);
 
-  const { data, info } = await sharp(path.join(RAW, file))
-    .ensureAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  const rgba = new Uint8Array(data.buffer, data.byteOffset, data.length);
+    const { data, info } = await sharp(path.join(RAW, file))
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    const rgba = new Uint8Array(data.buffer, data.byteOffset, data.length);
 
-  if (isJpeg) blueKey(rgba);
-  clearFringe(rgba);
+    if (isJpeg) blueKey(rgba);
+    clearFringe(rgba);
 
-  const box = alphaBBox(rgba, info.width, info.height);
-  if (!box) {
-    console.warn(`skip ${file}: fully transparent`);
-    continue;
-  }
+    const box = alphaBBox(rgba, info.width, info.height);
+    if (!box) {
+      console.warn(`skip ${file}: fully transparent`);
+      continue;
+    }
 
-  let img = sharp(Buffer.from(rgba.buffer, rgba.byteOffset, rgba.length), {
-    raw: { width: info.width, height: info.height, channels: 4 },
-  }).extract(box);
+    let img = sharp(Buffer.from(rgba.buffer, rgba.byteOffset, rgba.length), {
+      raw: { width: info.width, height: info.height, channels: 4 },
+    }).extract(box);
 
-  let w = box.width;
-  let h = box.height;
-  if (!NO_PAD.some((p) => raw.startsWith(p))) {
-    const side = Math.max(w, h);
-    const top = Math.floor((side - h) / 2);
-    const left = Math.floor((side - w) / 2);
-    img = img.extend({
-      top,
-      bottom: side - h - top,
-      left,
-      right: side - w - left,
-      background: { r: 0, g: 0, b: 0, alpha: 0 },
-    });
-    w = side;
-    h = side;
-  }
+    let w = box.width;
+    let h = box.height;
+    if (!NO_PAD.some((p) => raw.startsWith(p))) {
+      const side = Math.max(w, h);
+      const top = Math.floor((side - h) / 2);
+      const left = Math.floor((side - w) / 2);
+      img = img.extend({
+        top,
+        bottom: side - h - top,
+        left,
+        right: side - w - left,
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
+      });
+      w = side;
+      h = side;
+    }
 
-  // Materialize once so each resize starts from the same pixels.
-  const prepared = await img.png().toBuffer();
-  const sizes = name.startsWith("top-") ? TOPPING_SIZES : DEFAULT_SIZES;
-  manifest[name] = { w, h, sizes };
+    // Materialize once so each resize starts from the same pixels.
+    const prepared = await img.png().toBuffer();
+    const sizes = name.startsWith("top-") ? TOPPING_SIZES : DEFAULT_SIZES;
+    manifest[name] = { w, h, sizes };
 
-  const bytes = {};
-  for (const size of sizes) {
-    const outFile = path.join(OUT, `${name}-${size}.webp`);
-    produced.add(path.basename(outFile));
-    await sharp(prepared)
-      .resize({ width: size, withoutEnlargement: false })
-      .webp({ quality: 80, alphaQuality: 90, effort: 5 })
-      .toFile(outFile);
-    bytes[size] = fs.statSync(outFile).size;
-  }
-  rows.push({ name, w, h, sizes, bSm: bytes[sizes[0]], bLg: bytes[sizes[1]] });
-  if (name.startsWith("top-") && bytes[sizes[1]] > TOPPING_WARN_BYTES) {
-    console.warn(`WARN: ${name}-${sizes[1]}.webp is ${(bytes[sizes[1]] / 1024).toFixed(1)} KB (> 15 KB)`);
+    const bytes = {};
+    for (const size of sizes) {
+      const outFile = path.join(OUT, `${name}-${size}.webp`);
+      produced.add(path.basename(outFile));
+      await sharp(prepared)
+        .resize({ width: size, withoutEnlargement: false })
+        .webp({ quality: 80, alphaQuality: 90, effort: 5 })
+        .toFile(outFile);
+      bytes[size] = fs.statSync(outFile).size;
+    }
+    rows.push({ name, w, h, sizes, bSm: bytes[sizes[0]], bLg: bytes[sizes[1]] });
+    if (name.startsWith("top-") && bytes[sizes[0]] > TOPPING_WARN_BYTES) {
+      console.warn(
+        `WARN: ${name}-${sizes[0]}.webp is ${(bytes[sizes[0]] / 1024).toFixed(1)} KB (> ${TOPPING_WARN_BYTES / 1024} KB)`,
+      );
+    }
+  } catch (err) {
+    throw new Error(`Failed processing ${file}: ${err instanceof Error ? err.message : err}`, { cause: err });
   }
 }
 
 // Remove stale outputs this run no longer produces.
 for (const f of fs.readdirSync(OUT)) {
-  if (f.endsWith(".webp") && !produced.has(f)) fs.unlinkSync(path.join(OUT, f));
+  if (/-\d+\.webp$/.test(f) && !produced.has(f)) fs.unlinkSync(path.join(OUT, f));
 }
 
 const sorted = Object.fromEntries(Object.entries(manifest).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
