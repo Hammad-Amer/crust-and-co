@@ -11,7 +11,8 @@ const RAW = path.join(root, "assets-raw");
 const OUT = path.join(root, "public", "food");
 const MANIFEST = path.join(root, "src", "generated", "food-manifest.json");
 
-const SIZES = [480, 960];
+const DEFAULT_SIZES = [480, 960];
+const TOPPING_SIZES = [160, 320];
 const ALIASES = { "burger-patty": "patty-beef" };
 const NO_PAD = [
   "bun-", "patty-", "cheese-cheddar-slice", "cheese-swiss-slice", "lettuce", "tomato",
@@ -20,6 +21,7 @@ const NO_PAD = [
 const TOPPING_WARN_BYTES = 15 * 1024;
 
 fs.mkdirSync(OUT, { recursive: true });
+const produced = new Set();
 fs.mkdirSync(path.dirname(MANIFEST), { recursive: true });
 
 const files = fs
@@ -74,33 +76,41 @@ for (const file of files) {
 
   // Materialize once so each resize starts from the same pixels.
   const prepared = await img.png().toBuffer();
-  manifest[name] = { w, h };
+  const sizes = name.startsWith("top-") ? TOPPING_SIZES : DEFAULT_SIZES;
+  manifest[name] = { w, h, sizes };
 
   const bytes = {};
-  for (const size of SIZES) {
+  for (const size of sizes) {
     const outFile = path.join(OUT, `${name}-${size}.webp`);
+    produced.add(path.basename(outFile));
     await sharp(prepared)
       .resize({ width: size, withoutEnlargement: false })
       .webp({ quality: 80, alphaQuality: 90, effort: 5 })
       .toFile(outFile);
     bytes[size] = fs.statSync(outFile).size;
   }
-  rows.push({ name, w, h, b480: bytes[480], b960: bytes[960] });
-  if (name.startsWith("top-") && bytes[480] > TOPPING_WARN_BYTES) {
-    console.warn(`WARN: ${name}-480.webp is ${(bytes[480] / 1024).toFixed(1)} KB (> 15 KB)`);
+  rows.push({ name, w, h, sizes, bSm: bytes[sizes[0]], bLg: bytes[sizes[1]] });
+  if (name.startsWith("top-") && bytes[sizes[1]] > TOPPING_WARN_BYTES) {
+    console.warn(`WARN: ${name}-${sizes[1]}.webp is ${(bytes[sizes[1]] / 1024).toFixed(1)} KB (> 15 KB)`);
   }
+}
+
+// Remove stale outputs this run no longer produces.
+for (const f of fs.readdirSync(OUT)) {
+  if (f.endsWith(".webp") && !produced.has(f)) fs.unlinkSync(path.join(OUT, f));
 }
 
 const sorted = Object.fromEntries(Object.entries(manifest).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
 fs.writeFileSync(MANIFEST, JSON.stringify(sorted, null, 2) + "\n");
 
-console.log("name".padEnd(24), "trimmed".padEnd(11), "480 KB".padStart(8), "960 KB".padStart(8));
+console.log("name".padEnd(24), "trimmed".padEnd(11), "sizes".padEnd(10), "sm KB".padStart(8), "lg KB".padStart(8));
 for (const r of rows) {
   console.log(
     r.name.padEnd(24),
     `${r.w}x${r.h}`.padEnd(11),
-    (r.b480 / 1024).toFixed(1).padStart(8),
-    (r.b960 / 1024).toFixed(1).padStart(8),
+    r.sizes.join("/").padEnd(10),
+    (r.bSm / 1024).toFixed(1).padStart(8),
+    (r.bLg / 1024).toFixed(1).padStart(8),
   );
 }
-console.log(`\n${rows.length} images, ${rows.length * SIZES.length} files -> public/food, manifest -> src/generated`);
+console.log(`\n${rows.length} images, ${produced.size} files -> public/food, manifest -> src/generated`);
