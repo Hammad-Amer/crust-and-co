@@ -88,7 +88,8 @@ interface HeroSlideProps {
   /** 1 once mounted without reduced motion, else 0: parallax is off on the server and with reduced motion. */
   parallax: MotionValue<number>;
   active: boolean;
-  onWings: () => void;
+  /** Opens the wings sheet; gets the button so focus can return to it when the sheet closes. */
+  onWings: (trigger: HTMLElement) => void;
   onWingsIntent: () => void;
 }
 
@@ -155,7 +156,7 @@ export default function HeroSlide({
               <button
                 type="button"
                 aria-haspopup="dialog"
-                onClick={onWings}
+                onClick={(e) => onWings(e.currentTarget)}
                 onPointerEnter={onWingsIntent}
                 onFocus={onWingsIntent}
                 className={cta}

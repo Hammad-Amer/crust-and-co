@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, type KeyboardEvent, type RefObject } from "react";
 import { AnimatePresence, motion, useReducedMotion, type Transition } from "motion/react";
 import FoodImage from "@/components/FoodImage";
 
@@ -13,11 +13,23 @@ const INSTANT: Transition = { duration: 0 };
  * "Wings builder coming soon" bottom sheet (a centred card from 768 px). A modal dialog: focus moves in on open,
  * stays inside while open and returns to the trigger on close; Esc and the backdrop close it.
  */
-export default function WingsSoonSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
-  // Remember what had focus when the sheet opened and give it back when it closes.
+export default function WingsSoonSheet({
+  open,
+  onClose,
+  returnFocusTo,
+}: {
+  open: boolean;
+  onClose: () => void;
+  /** The button that opened the sheet: focus goes back to it on close (Esc, backdrop or ×). */
+  returnFocusTo: RefObject<HTMLElement | null>;
+}) {
+  // While open: lock page scroll and listen for Esc. On close, focus returns to the trigger right away,
+  // not after the exit animation. (The trigger comes from the caller: by the time this effect runs, the
+  // sheet's own mount effect has already moved focus inside it.)
   useEffect(() => {
     if (!open) return;
-    const trigger = document.activeElement as HTMLElement | null;
+    // Set by the caller's click handler before `open` flips, so it's already the wings button here.
+    const trigger = returnFocusTo.current;
     const html = document.documentElement;
     const overflow = html.style.overflow;
     html.style.overflow = "hidden";
@@ -28,9 +40,9 @@ export default function WingsSoonSheet({ open, onClose }: { open: boolean; onClo
     return () => {
       document.removeEventListener("keydown", onKey);
       html.style.overflow = overflow;
-      trigger?.focus({ preventScroll: true });
+      if (trigger?.isConnected) trigger.focus({ preventScroll: true });
     };
-  }, [open, onClose]);
+  }, [open, onClose, returnFocusTo]);
 
   return <AnimatePresence>{open && <Sheet onClose={onClose} />}</AnimatePresence>;
 }

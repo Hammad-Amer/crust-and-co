@@ -37,7 +37,7 @@ export default function HeroSlider({ slides }: { slides: HeroSlideData[] }) {
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
-          if (e.isIntersecting) setActive(Number((e.target as HTMLElement).dataset.index));
+          if (e.intersectionRatio >= 0.6) setActive(Number((e.target as HTMLElement).dataset.index));
         }
       },
       { root, threshold: 0.6 },
@@ -58,7 +58,10 @@ export default function HeroSlider({ slides }: { slides: HeroSlideData[] }) {
     goTo(i);
   };
 
-  const openWings = useCallback(() => {
+  // The wings button itself, recorded on click (Safari doesn't focus buttons on click, so activeElement won't do).
+  const wingsTrigger = useRef<HTMLElement | null>(null);
+  const openWings = useCallback((trigger: HTMLElement) => {
+    wingsTrigger.current = trigger;
     startTransition(() => {
       setSheetMounted(true);
       setSheetOpen(true);
@@ -103,8 +106,9 @@ export default function HeroSlider({ slides }: { slides: HeroSlideData[] }) {
               className="group grid size-11 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-tomato"
             >
               <span
-                className={`block h-2 rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none ${
-                  i === active ? "w-6 bg-tomato" : "w-2 bg-espresso/25 group-hover:bg-espresso/45"
+                // Fixed-size pill that scales on x (a transform), so the active dot stretches without layout work.
+                className={`block h-2 w-6 origin-center rounded-full transition-[scale,background-color] duration-300 motion-reduce:transition-none ${
+                  i === active ? "scale-x-100 bg-tomato" : "scale-x-[0.3333] bg-espresso/25 group-hover:bg-espresso/45"
                 }`}
               />
             </a>
@@ -117,7 +121,7 @@ export default function HeroSlider({ slides }: { slides: HeroSlideData[] }) {
         </div>
       </div>
 
-      {sheetMounted && <WingsSoonSheet open={sheetOpen} onClose={closeWings} />}
+      {sheetMounted && <WingsSoonSheet open={sheetOpen} onClose={closeWings} returnFocusTo={wingsTrigger} />}
     </section>
   );
 }
@@ -137,9 +141,10 @@ function ArrowButton({
     <button
       type="button"
       aria-label={label}
-      disabled={disabled}
-      onClick={onClick}
-      className="grid size-12 place-items-center rounded-full border border-espresso/15 text-espresso transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tomato disabled:opacity-35 disabled:hover:bg-transparent motion-reduce:transition-none"
+      // aria-disabled rather than disabled: a focused arrow that reaches the end keeps focus.
+      aria-disabled={disabled || undefined}
+      onClick={disabled ? undefined : onClick}
+      className="grid size-12 place-items-center rounded-full border border-espresso/15 text-espresso transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tomato aria-disabled:cursor-default aria-disabled:opacity-35 aria-disabled:hover:bg-transparent motion-reduce:transition-none"
     >
       <svg
         aria-hidden
