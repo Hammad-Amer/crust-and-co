@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { startTransition, useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { useMotionValue, useScroll } from "motion/react";
 import HeroSlide, { type HeroSlideData } from "./HeroSlide";
-import { useMediaQuery } from "./useTilt";
+import { useMediaQuery } from "@/components/useMediaQuery";
 
 // The sheet is only needed after a tap on the wings slide: keep it out of the first-load bundle,
 // and start fetching it as soon as the pointer or focus reaches that button.

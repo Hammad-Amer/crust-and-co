@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useSyncExternalStore, type RefObject } from "react";
+import { useEffect, type RefObject } from "react";
 import { useMotionValue, useSpring, type MotionValue } from "motion/react";
+import { useMediaQuery } from "@/components/useMediaQuery";
 
 /** Largest tilt on either axis, in degrees. */
 const MAX_TILT = 8;
@@ -14,22 +15,6 @@ const ORIENTATION_WAIT_MS = 1200;
 const SPRING = { stiffness: 140, damping: 18, mass: 0.6 };
 
 const clamp = (v: number) => Math.max(-1, Math.min(1, v));
-
-/**
- * Matches a media query after hydration. The server snapshot is always false, so the first client render
- * matches the server and anything device-specific only appears once mounted.
- */
-export function useMediaQuery(query: string): boolean {
-  return useSyncExternalStore(
-    (onChange) => {
-      const mql = window.matchMedia(query);
-      mql.addEventListener("change", onChange);
-      return () => mql.removeEventListener("change", onChange);
-    },
-    () => window.matchMedia(query).matches,
-    () => false,
-  );
-}
 
 /**
  * Gentle "3D" tilt for the element in `ref` (±8°), as spring-smoothed motion values for rotateX / rotateY.
