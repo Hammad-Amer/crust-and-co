@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-cream: #FBF3E6;
+  --color-surface: #F3E4CC;
+  --color-tomato: #C8361F;
+  --color-basil: #2E6B3F;
+  --color-espresso: #2A1A12;
+}
+
+/* --font-display / --font-body are set by next/font on <html>; expose as utilities. */
+@utility font-display {
+  font-family: var(--font-display), Georgia, serif;
+}
+
+@utility font-body {
+  font-family: var(--font-body), system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-espresso);
+  font-family: var(--font-body), system-ui, sans-serif;
+}
