@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { create } from "zustand";
-import { createJSONStorage, persist } from "zustand/middleware";
+import { persist, type PersistStorage } from "zustand/middleware";
 import { DEALS, type DealId, type ItemConfig } from "@/lib/catalog";
 import { linePrice } from "@/lib/pricing";
 import { itemConfigSchema } from "@/lib/schemas";
@@ -42,6 +42,45 @@ export function sanitizeItems(raw: unknown): CartItem[] {
   return out;
 }
 
+type Persisted = { items: CartItem[] };
+
+/**
+ * localStorage wrapper that never throws: missing storage, blocked access and corrupt JSON
+ * all read as "nothing stored" (corrupt entries are removed) so hydration always settles.
+ */
+const safeStorage: PersistStorage<Persisted> = {
+  getItem: (name) => {
+    try {
+      const raw = localStorage.getItem(name);
+      if (raw === null) return null;
+      try {
+        const parsed: unknown = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") return parsed as { state: Persisted; version?: number };
+      } catch {
+        // fall through to cleanup
+      }
+      localStorage.removeItem(name);
+    } catch {
+      // storage unavailable
+    }
+    return null;
+  },
+  setItem: (name, value) => {
+    try {
+      localStorage.setItem(name, JSON.stringify(value));
+    } catch {
+      // quota exceeded or storage unavailable: keep the in-memory cart
+    }
+  },
+  removeItem: (name) => {
+    try {
+      localStorage.removeItem(name);
+    } catch {
+      // storage unavailable
+    }
+  },
+};
+
 export const useCart = create<CartState>()(
   persist(
     (set) => ({
@@ -69,7 +108,8 @@ export const useCart = create<CartState>()(
       name: "cc-cart",
       version: 1,
       skipHydration: true,
-      storage: createJSONStorage(() => localStorage),
+      storage: safeStorage,
+      migrate: () => ({ items: [] }),
       partialize: (s) => ({ items: s.items }),
       merge: (persisted, current) => ({
         ...current,
@@ -79,22 +119,24 @@ export const useCart = create<CartState>()(
   ),
 );
 
-let rehydrateStarted = false;
+let rehydration: Promise<void> | undefined;
 
 /**
- * Rehydrates the persisted cart once on the client and reports when it is done.
+ * Rehydrates the persisted cart once on the client and reports when it has settled
+ * (also when storage is missing or corrupt, so gated UI never waits forever).
  * Returns false during SSR and the first client render, so markup matches.
  */
 export function useCartHydrated(): boolean {
   const [hydrated, setHydrated] = useState(false);
   useEffect(() => {
-    const unsub = useCart.persist.onFinishHydration(() => setHydrated(true));
-    if (!rehydrateStarted) {
-      rehydrateStarted = true;
-      void useCart.persist.rehydrate();
-    }
-    if (useCart.persist.hasHydrated()) setHydrated(true);
-    return unsub;
+    let alive = true;
+    rehydration ??= Promise.resolve(useCart.persist.rehydrate()).catch(() => {});
+    void rehydration.finally(() => {
+      if (alive) setHydrated(true);
+    });
+    return () => {
+      alive = false;
+    };
   }, []);
   return hydrated;
 }
