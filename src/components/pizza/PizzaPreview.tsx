@@ -18,6 +18,8 @@ const EXTRA_CHEESE_ROTATION = 137;
 
 const BASE_SIZES = "(min-width: 1024px) 640px, 92vw";
 const TOPPING_SIZES = "(min-width: 1024px) 80px, 12vw";
+/** Thumbnail hint: picks the small variant of every layer. */
+const THUMB_SIZES = "64px";
 const TOPPING_SHADOW = "drop-shadow(0 2px 2px rgb(0 0 0 / .25))";
 
 const FADE: Transition = { duration: 0.22, ease: "easeOut" };
@@ -36,7 +38,10 @@ const round = (v: number, digits: number) => Math.round(v * 10 ** digits) / 10 *
 const imageOf = <T extends string>(opts: { id: T; image?: string }[], id: T) =>
   opts.find((o) => o.id === id)?.image;
 
-export default function PizzaPreview({ config }: { config: PizzaConfig }) {
+/**
+ * Layered pizza preview. `static` renders a still thumbnail: no animation, lazy small images, pure render.
+ */
+export default function PizzaPreview({ config, static: still = false }: { config: PizzaConfig; static?: boolean }) {
   const reduce = useReducedMotion() ?? false;
   const t = (normal: Transition): Transition => (reduce ? INSTANT : normal);
 
@@ -61,6 +66,53 @@ export default function PizzaPreview({ config }: { config: PizzaConfig }) {
       enterScale: round(1.25 * p.scale, 3),
     };
   });
+
+  if (still) {
+    return (
+      <div role="img" aria-label={describe(config)} className="relative aspect-square w-full select-none">
+        <div className="absolute inset-0" style={{ transform: `scale(${SIZE_SCALE[config.size]})` }}>
+          {crustImage && <FoodImage name={crustImage} sizes={THUMB_SIZES} className="absolute inset-0 h-full w-full" />}
+          <div className="absolute inset-0" style={{ transform: `scale(${sauceD})` }}>
+            {sauceImage && <FoodImage name={sauceImage} sizes={THUMB_SIZES} className="absolute inset-0 h-full w-full" />}
+            <div className="absolute inset-0" style={{ transform: `scale(${CHEESE_OF_SAUCE})` }}>
+              {cheeseImage && <FoodImage name={cheeseImage} sizes={THUMB_SIZES} className="absolute inset-0 h-full w-full" />}
+              {cheeseImage && config.extraCheese && (
+                <FoodImage
+                  name={cheeseImage}
+                  sizes={THUMB_SIZES}
+                  className="absolute inset-0 h-full w-full opacity-90"
+                  style={{ transform: `rotate(${EXTRA_CHEESE_ROTATION}deg)` }}
+                />
+              )}
+            </div>
+          </div>
+          {placements.map((p) => {
+            const name = `top-${p.topping}`;
+            const width = TOPPING_WIDTH[p.topping] ?? DEFAULT_TOPPING_WIDTH;
+            return (
+              <div
+                key={p.key}
+                className="pointer-events-none absolute inset-0"
+                style={{ transform: `translate(${p.xPct}%, ${p.yPct}%)` }}
+              >
+                <div
+                  className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+                  style={{ width: `${width}%`, aspectRatio: `1 / ${foodRatio(name)}` }}
+                >
+                  <FoodImage
+                    name={name}
+                    sizes={THUMB_SIZES}
+                    className="h-full w-full"
+                    style={{ transform: `rotate(${p.rotation}deg) scale(${p.scale})` }}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div role="img" aria-label={describe(config)} className="relative aspect-square w-full select-none">

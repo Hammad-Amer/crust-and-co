@@ -1,17 +1,37 @@
 "use client";
 
 import Link from "next/link";
+import type { MouseEvent } from "react";
+import { preloadCartDrawer } from "@/components/cart/CartDrawerHost";
 import { cartCount, useCart, useCartHydrated } from "@/store/cart";
+import { useUI } from "@/store/ui";
 
-/** Header cart icon with item count. Links to /cart until the drawer exists. */
+/**
+ * Header cart icon with item count. Opens the cart drawer; it is still a link to /cart, so a modified click
+ * (new tab) and the no-JS case land on the cart page.
+ */
 export default function CartButton() {
   const hydrated = useCartHydrated();
   const count = useCart((s) => cartCount(s.items));
+  const openCart = useUI((s) => s.openCart);
   const shown = hydrated ? count : 0;
+
+  const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    // The link itself, recorded before the drawer mounts, so focus can return to it on close.
+    openCart(e.currentTarget);
+  };
 
   return (
     <Link
       href="/cart"
+      prefetch={false}
+      onClick={onClick}
+      onPointerEnter={preloadCartDrawer}
+      onFocus={preloadCartDrawer}
+      onTouchStart={preloadCartDrawer}
+      aria-haspopup="dialog"
       aria-label={shown > 0 ? `Cart, ${shown} ${shown === 1 ? "item" : "items"}` : "Cart"}
       className="relative grid size-11 place-items-center rounded-full text-espresso transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tomato motion-reduce:transition-none"
     >

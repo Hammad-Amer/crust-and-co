@@ -12,7 +12,8 @@ export interface CartItem {
   quantity: number;
 }
 
-const MAX_QTY = 20;
+/** Largest quantity of one line. */
+export const MAX_QTY = 20;
 
 interface CartState {
   items: CartItem[];

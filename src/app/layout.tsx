@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Fraunces, DM_Sans } from "next/font/google";
+import { Suspense } from "react";
+import CartDrawerHost from "@/components/cart/CartDrawerHost";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -24,7 +26,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${fraunces.variable} ${dmSans.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        {/* usePathname inside: a boundary keeps future routes with request-time params from blocking the shell. */}
+        <Suspense fallback={null}>
+          <CartDrawerHost />
+        </Suspense>
+      </body>
     </html>
   );
 }
