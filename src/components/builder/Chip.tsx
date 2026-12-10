@@ -13,6 +13,8 @@ interface ChipProps {
   priceMode?: "add" | "absolute";
   /** Reserve the thumbnail slot even without an image, so chips in a group line up. */
   thumb?: boolean;
+  /** A colour dot in the thumbnail slot, for options with no photo (e.g. sauces). */
+  swatch?: string;
 }
 
 export default function Chip({
@@ -23,7 +25,8 @@ export default function Chip({
   priceCents,
   image,
   priceMode = "add",
-  thumb = Boolean(image),
+  swatch,
+  thumb = Boolean(image || swatch),
 }: ChipProps) {
   const price =
     priceCents === undefined
@@ -55,11 +58,17 @@ export default function Chip({
         <span
           className={[
             "relative grid size-8 shrink-0 place-items-center overflow-hidden rounded-full",
-            image ? "bg-cream" : "border border-dashed border-current/40",
+            image ? "bg-cream" : swatch ? "" : "border border-dashed border-current/40",
             selected ? "ring-2 ring-cream/80" : "",
           ].join(" ")}
         >
           {image && <FoodImage name={image} sizes="32px" className="size-full object-cover scale-[1.15]" />}
+          {!image && swatch && (
+            <span
+              className="size-5 rounded-full shadow-[inset_0_-2px_3px_rgb(42_26_18/0.25),inset_0_0_0_1px_rgb(42_26_18/0.12)]"
+              style={{ backgroundColor: swatch }}
+            />
+          )}
         </span>
       )}
       <span className="font-medium">{label}</span>

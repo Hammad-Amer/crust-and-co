@@ -15,6 +15,8 @@ interface BuilderShellProps {
   onAdd: () => void;
   dealTitle?: string;
   ctaDisabled?: boolean;
+  /** Round top-down plate behind the preview (pizza). Off: the preview fills the square stage itself. */
+  plate?: boolean;
 }
 
 /**
@@ -30,6 +32,7 @@ export default function BuilderShell({
   onAdd,
   dealTitle,
   ctaDisabled,
+  plate = true,
 }: BuilderShellProps) {
   return (
     <div className="flex min-h-svh flex-col bg-cream text-espresso">
@@ -49,12 +52,18 @@ export default function BuilderShell({
         <div className="sticky top-12 z-20 bg-cream lg:h-[calc(100svh-3rem-5rem)] lg:self-start">
           <div className="relative flex h-[40svh] items-center justify-center lg:h-full">
             <div className="relative aspect-square w-[min(92vw,37svh)] lg:w-[min(100%,calc(100svh-12rem),38rem)]">
-              {/* The plate stays put, so a size change reads as the pizza growing on it. */}
-              <div
-                aria-hidden
-                className="absolute inset-0 rounded-full bg-surface shadow-[inset_0_0_0_1px_rgb(42_26_18/0.06),inset_0_-14px_30px_-18px_rgb(42_26_18/0.35)]"
-              />
-              <div className="absolute inset-[3.5%]">{preview}</div>
+              {plate ? (
+                <>
+                  {/* The plate stays put, so a size change reads as the pizza growing on it. */}
+                  <div
+                    aria-hidden
+                    className="absolute inset-0 rounded-full bg-surface shadow-[inset_0_0_0_1px_rgb(42_26_18/0.06),inset_0_-14px_30px_-18px_rgb(42_26_18/0.35)]"
+                  />
+                  <div className="absolute inset-[3.5%]">{preview}</div>
+                </>
+              ) : (
+                <div className="absolute inset-0">{preview}</div>
+              )}
             </div>
             {dealTitle && discountCents > 0 && (
               <div className="absolute left-4 top-2 lg:left-0 lg:top-4">
