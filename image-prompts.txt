@@ -1,0 +1,215 @@
+CRUST & CO. - FULL IMAGE PROMPT PACK
+=====================================
+
+SAVE EVERYTHING IN:  WEBSITE/assets-raw/
+TOOL:                ChatGPT (it can make transparent backgrounds)
+ALREADY DONE:        pizza-base.png, burger-patty.png (keep both, they are the style references)
+
+There are 4 sets. Each set goes in ONE chat so the lighting and angle stay matched.
+Do PART 1 first (this is what the first demo needs). PART 2 (wings) can wait.
+
+  PART 1:  SET A  Pizza    19 images
+           SET B  Burger   13 images
+           SET C  Hero      3 images
+  PART 2:  SET D  Wings    10 images
+
+
+GENERAL RULES (read once)
+-------------------------
+1. Download as PNG. Never screenshot (screenshots lose the transparency).
+2. Rename each file EXACTLY as written (lowercase, with dashes).
+3. Free-tier limits: if an account runs out of images, switch to another
+   account. In the NEW chat, FIRST attach the set's reference image and paste:
+
+     Match the style, lighting, colour grading and camera angle of the attached
+     image exactly. I will now ask for more images in this same style, one per message.
+
+   Reference images:  SET A -> pizza-base.png   SET B -> burger-patty.png
+                      SET C -> pizza-base.png   SET D -> pizza-base.png
+4. If ChatGPT draws a grey/white checkerboard INTO the image (fake transparency), reply:
+     The background must be truly transparent (real alpha channel), not a drawn checkerboard. Please regenerate.
+5. If it adds extra things (a plate, a pizza, other ingredients), reply:
+     Only the item itself, nothing else in the image. Please regenerate.
+6. Don't worry about size in the frame. Claude crops and scales everything.
+   What matters is that the ANGLE and LIGHTING match within a set.
+
+Tick the boxes as you go: [ ] -> [x]
+
+
+=====================================================================
+SET A - PIZZA  (one chat, all top-down)  -  19 images
+=====================================================================
+Tip: if your chat with pizza-base.png is still open, continue in it.
+
+--- CRUSTS (3) - plain baked dough, no sauce ---
+
+[+] crust-classic.png
+Photorealistic food photography of a round, baked, plain hand-tossed pizza dough with NO sauce, NO cheese and NO toppings. Puffy golden rim with light leopard-spot charring, pale smooth centre. Perfectly top-down (90° overhead flat lay), centered. Soft diffused warm studio light from top-left. No plate, no table, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[+] crust-thin.png
+Photorealistic food photography of a round, baked, plain THIN-crust pizza base with NO sauce, NO cheese and NO toppings. Very thin, flat, crispy golden edge with only a narrow rim, lightly blistered. Perfectly top-down (90° overhead flat lay), centered. Soft diffused warm studio light from top-left. No plate, no table, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[+] crust-stuffed.png
+Photorealistic food photography of a round, baked, plain STUFFED-crust pizza base with NO sauce, NO cheese and NO toppings. Extra thick, rolled golden rim with a little melted cheese peeking out of the rim in a few spots. Perfectly top-down (90° overhead flat lay), centered. Soft diffused warm studio light from top-left. No plate, no table, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+--- SAUCES (4) - only the sauce layer, no dough ---
+
+[+] sauce-tomato.png
+Photorealistic food photography of ONLY a round, thin, evenly spread disc of red tomato pizza sauce with a few specks of dried oregano, exactly as it looks spread on pizza dough, but with NO dough, NO crust, NO cheese and nothing underneath. Soft natural spread edge. Perfectly top-down (90° overhead), centered. Soft diffused warm studio light from top-left. No plate, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[+] sauce-bbq.png
+Photorealistic food photography of ONLY a round, thin, evenly spread disc of glossy dark smoky BBQ sauce, exactly as it looks spread on pizza dough, but with NO dough, NO crust, NO cheese and nothing underneath. Soft natural spread edge. Perfectly top-down (90° overhead), centered. Soft diffused warm studio light from top-left. No plate, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[+] sauce-garlic.png
+Photorealistic food photography of ONLY a round, thin, evenly spread disc of creamy white garlic sauce with tiny flecks of parsley, exactly as it looks spread on pizza dough, but with NO dough, NO crust, NO cheese and nothing underneath. Soft natural spread edge. Perfectly top-down (90° overhead), centered. Soft diffused warm studio light from top-left. No plate, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[+] sauce-pesto.png
+Photorealistic food photography of ONLY a round, thin, evenly spread disc of vibrant green basil pesto, exactly as it looks spread on pizza dough, but with NO dough, NO crust, NO cheese and nothing underneath. Soft natural spread edge. Perfectly top-down (90° overhead), centered. Soft diffused warm studio light from top-left. No plate, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+--- CHEESE (2) - only the melted cheese layer ---
+
+[+] cheese-mozzarella.png
+Photorealistic food photography of ONLY a round layer of freshly baked, melted mozzarella cheese, exactly as it looks on top of a pizza: bubbly, with light golden-brown spots and small irregular gaps/holes in it. NO dough, NO sauce, NO crust, nothing underneath; the gaps must be transparent. Perfectly top-down (90° overhead), centered. Soft diffused warm studio light from top-left. No plate, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[+] cheese-cheddar.png
+Photorealistic food photography of ONLY a round layer of freshly baked, melted orange cheddar and mozzarella blend, exactly as it looks on top of a pizza: bubbly, golden, with small irregular gaps/holes in it. NO dough, NO sauce, NO crust, nothing underneath; the gaps must be transparent. Perfectly top-down (90° overhead), centered. Soft diffused warm studio light from top-left. No plate, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+--- TOPPINGS (10) - ONE single piece each (NOT a pizza, NOT a pizza slice) ---
+
+[+] top-pepperoni.png
+Photorealistic food photography of ONE single round disc of pepperoni sausage (one coin-shaped piece of the cured meat, NOT a pizza and NOT a pizza slice), slightly cupped with crispy edges and a little glistening oil, as if just baked. Perfectly top-down (90° overhead), centered, filling about 70% of the frame. Soft diffused warm studio light from top-left. No plate, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[+] top-sausage.png
+Photorealistic food photography of ONE single small piece of crumbled, browned Italian sausage, as it looks as a pizza topping (NOT a pizza). Perfectly top-down (90° overhead), centered, filling about 70% of the frame. Soft diffused warm studio light from top-left. No plate, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[+] top-chicken.png
+Photorealistic food photography of ONE single bite-sized cube of grilled chicken with light char marks, as it looks as a pizza topping (NOT a pizza). Perfectly top-down (90° overhead), centered, filling about 70% of the frame. Soft diffused warm studio light from top-left. No plate, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[+] top-mushroom.png
+Photorealistic food photography of ONE single thin slice of white button mushroom (the classic cross-section with the cap and stem outline), lightly roasted, as a pizza topping (NOT a pizza). Perfectly top-down (90° overhead), centered, filling about 70% of the frame. Soft diffused warm studio light from top-left. No plate, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[ ] top-green-pepper.png
+Photorealistic food photography of ONE single thin curved strip of fresh green bell pepper, as a pizza topping (NOT a pizza). Perfectly top-down (90° overhead), centered, filling about 70% of the frame. Soft diffused warm studio light from top-left. No plate, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[ ] top-red-onion.png
+Photorealistic food photography of ONE single thin curved slice of red onion (a half-ring arc), as a pizza topping (NOT a pizza). Perfectly top-down (90° overhead), centered, filling about 70% of the frame. Soft diffused warm studio light from top-left. No plate, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[ ] top-olive.png
+Photorealistic food photography of ONE single black olive ring (a round slice of pitted black olive with a hole in the middle; the hole must be transparent), as a pizza topping (NOT a pizza). Perfectly top-down (90° overhead), centered, filling about 70% of the frame. Soft diffused warm studio light from top-left. No plate, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[ ] top-jalapeno.png
+Photorealistic food photography of ONE single round slice of fresh green jalapeño pepper with its seeds visible, as a pizza topping (NOT a pizza). Perfectly top-down (90° overhead), centered, filling about 70% of the frame. Soft diffused warm studio light from top-left. No plate, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[ ] top-corn.png
+Photorealistic food photography of ONE tiny cluster of 4-5 golden sweet corn kernels touching each other, as a pizza topping (NOT a pizza). Perfectly top-down (90° overhead), centered, filling about 70% of the frame. Soft diffused warm studio light from top-left. No plate, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[ ] top-basil.png
+Photorealistic food photography of ONE single fresh, glossy green basil leaf lying flat, as a pizza topping (NOT a pizza). Perfectly top-down (90° overhead), centered, filling about 70% of the frame. Soft diffused warm studio light from top-left. No plate, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+
+=====================================================================
+SET B - BURGER  (one chat, all SIDE VIEW, ~15° from above)  -  13 images
+=====================================================================
+Tip: if your chat with burger-patty.png is still open, continue in it.
+Every burger layer must look like it belongs in the SAME burger, at the same angle.
+
+[ ] bun-bottom.png
+Photorealistic food photography of ONLY the bottom half of a golden brioche burger bun, cut side facing up (flat, lightly toasted surface on top), no fillings. Side view from slightly above (camera about 15° above eye level, so the top surface is just visible), same angle as a classic burger hero shot. Centered, filling about 85% of the frame width. Soft diffused warm studio light from top-left. No plate, no table, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[ ] bun-brioche-top.png
+Photorealistic food photography of ONLY the top half of a glossy, golden brioche burger bun with NO seeds, dome facing up, no fillings. Side view from slightly above (camera about 15° above eye level). Centered, filling about 85% of the frame width. Soft diffused warm studio light from top-left. No plate, no table, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[ ] bun-sesame-top.png
+Photorealistic food photography of ONLY the top half of a classic golden burger bun covered in sesame seeds, dome facing up, no fillings. Side view from slightly above (camera about 15° above eye level). Centered, filling about 85% of the frame width. Soft diffused warm studio light from top-left. No plate, no table, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[ ] patty-chicken.png
+Photorealistic food photography of ONE single round, crispy, golden-brown fried chicken fillet shaped like a burger patty, with a crunchy craggy coating. Side view from slightly above (camera about 15° above eye level). Centered, filling about 85% of the frame width. Soft diffused warm studio light from top-left. No bun, no plate, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[ ] patty-veggie.png
+Photorealistic food photography of ONE single round plant-based veggie burger patty with visible bits of vegetables, beans and herbs and light grill marks. Side view from slightly above (camera about 15° above eye level). Centered, filling about 85% of the frame width. Soft diffused warm studio light from top-left. No bun, no plate, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[ ] cheese-cheddar-slice.png
+Photorealistic food photography of ONE single slice of orange cheddar cheese, melted, with its corners drooping down as if draped over a hot burger patty, but show ONLY the cheese (no patty, nothing underneath). Side view from slightly above (camera about 15° above eye level). Centered, filling about 85% of the frame width. Soft diffused warm studio light from top-left. No plate, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[ ] cheese-swiss-slice.png
+Photorealistic food photography of ONE single slice of pale yellow Swiss cheese with a few holes, melted, corners drooping down as if draped over a hot burger patty, but show ONLY the cheese (no patty, nothing underneath). Side view from slightly above (camera about 15° above eye level). Centered, filling about 85% of the frame width. Soft diffused warm studio light from top-left. No plate, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[ ] lettuce.png
+Photorealistic food photography of ONE single crisp, ruffled green lettuce leaf lying roughly flat and wavy, exactly as it sits inside a burger, as wide as a burger bun. Side view from slightly above (camera about 15° above eye level). Centered, filling about 90% of the frame width. Soft diffused warm studio light from top-left. No bun, no plate, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[ ] tomato.png
+Photorealistic food photography of TWO thick round slices of ripe red tomato lying flat side by side and slightly overlapping, exactly as they sit inside a burger. Side view from slightly above (camera about 15° above eye level). Centered, filling about 85% of the frame width. Soft diffused warm studio light from top-left. No bun, no plate, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[ ] onion.png
+Photorealistic food photography of a few thin red onion rings lying flat and slightly overlapping, exactly as they sit inside a burger. Side view from slightly above (camera about 15° above eye level). Centered, filling about 85% of the frame width. Soft diffused warm studio light from top-left. No bun, no plate, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[ ] pickles.png
+Photorealistic food photography of FOUR round crinkle-cut dill pickle slices lying flat and slightly overlapping in a row, exactly as they sit inside a burger. Side view from slightly above (camera about 15° above eye level). Centered, filling about 85% of the frame width. Soft diffused warm studio light from top-left. No bun, no plate, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[ ] bacon.png
+Photorealistic food photography of TWO crispy, wavy strips of bacon lying side by side, exactly as they sit inside a burger. Side view from slightly above (camera about 15° above eye level). Centered, filling about 85% of the frame width. Soft diffused warm studio light from top-left. No bun, no plate, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[ ] jalapenos.png
+Photorealistic food photography of SIX round slices of fresh green jalapeño lying flat and slightly overlapping, exactly as they sit inside a burger. Side view from slightly above (camera about 15° above eye level). Centered, filling about 85% of the frame width. Soft diffused warm studio light from top-left. No bun, no plate, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+(Sauces like ketchup, mayo and BBQ are NOT images. Claude draws them as drips in code.)
+
+
+=====================================================================
+SET C - HERO SHOTS  (new chat)  -  3 images
+=====================================================================
+These are the big "finished food" images for the home slider.
+
+[ ] hero-pizza.png
+Photorealistic hero food photography of a whole, freshly baked artisan pizza with melted bubbly mozzarella, cupped pepperoni and a few fresh basil leaves, golden leopard-spotted crust, one slice slightly pulled away from the rest. Perfectly top-down (90° overhead), centered. Soft diffused warm studio light from top-left, rich appetizing colours. No plate, no board, no table, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[ ] hero-burger.png
+Photorealistic hero food photography of a tall, perfect double cheeseburger: glossy sesame bun, two juicy grilled beef patties, melted cheddar dripping down, crisp lettuce, tomato slice, red onion, a drip of sauce. Front view from slightly above (camera about 15° above eye level), centered, the whole burger in frame. Soft diffused warm studio light from top-left, rich appetizing colours. No plate, no table, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[ ] hero-wings.png
+Photorealistic hero food photography of a generous heap of glossy, sticky buffalo chicken wings with a small white cup of ranch dip and a few celery sticks beside them. Three-quarter view from slightly above (camera about 30° above eye level), centered. Soft diffused warm studio light from top-left, rich appetizing colours. No plate, no table, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+
+=====================================================================
+PART 2 - SET D - WINGS  (one chat, all top-down)  -  10 images
+=====================================================================
+(Not needed for the first demo. Do these later.)
+Claude arranges single wings in code, so 6 / 12 / 18 wings just means more copies.
+
+[ ] wing-buffalo.png
+Photorealistic food photography of ONE single chicken wing (flat/wingette) coated in glossy orange-red buffalo sauce. Perfectly top-down (90° overhead), centered, filling about 70% of the frame. Soft diffused warm studio light from top-left. No plate, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[ ] wing-bbq.png
+Photorealistic food photography of ONE single chicken wing (flat/wingette) coated in sticky, dark, caramelised BBQ glaze. Perfectly top-down (90° overhead), centered, filling about 70% of the frame. Soft diffused warm studio light from top-left. No plate, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[ ] wing-honey-garlic.png
+Photorealistic food photography of ONE single chicken wing (flat/wingette) coated in shiny golden honey-garlic glaze with a few sesame seeds. Perfectly top-down (90° overhead), centered, filling about 70% of the frame. Soft diffused warm studio light from top-left. No plate, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[ ] wing-lemon-pepper.png
+Photorealistic food photography of ONE single crispy chicken wing (flat/wingette) with a dry lemon-pepper seasoning, golden skin with visible cracked black pepper and lemon zest. Perfectly top-down (90° overhead), centered, filling about 70% of the frame. Soft diffused warm studio light from top-left. No plate, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[ ] wing-plain.png
+Photorealistic food photography of ONE single crispy, golden, plain fried chicken wing (flat/wingette) with no sauce. Perfectly top-down (90° overhead), centered, filling about 70% of the frame. Soft diffused warm studio light from top-left. No plate, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[ ] dip-ranch.png
+Photorealistic food photography of ONE small round white ceramic dip cup filled with creamy ranch dressing with herb flecks. Perfectly top-down (90° overhead), centered, filling about 70% of the frame. Soft diffused warm studio light from top-left. No plate, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[ ] dip-blue-cheese.png
+Photorealistic food photography of ONE small round white ceramic dip cup filled with chunky blue cheese dressing. Perfectly top-down (90° overhead), centered, filling about 70% of the frame. Soft diffused warm studio light from top-left. No plate, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[ ] dip-honey-mustard.png
+Photorealistic food photography of ONE small round white ceramic dip cup filled with smooth golden honey mustard. Perfectly top-down (90° overhead), centered, filling about 70% of the frame. Soft diffused warm studio light from top-left. No plate, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[ ] dip-bbq.png
+Photorealistic food photography of ONE small round white ceramic dip cup filled with glossy dark BBQ sauce. Perfectly top-down (90° overhead), centered, filling about 70% of the frame. Soft diffused warm studio light from top-left. No plate, no props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+[ ] wings-board.png
+Photorealistic food photography of ONE empty round dark slate serving board with a sheet of crumpled parchment paper on it, nothing else. Perfectly top-down (90° overhead), centered, filling about 90% of the frame. Soft diffused warm studio light from top-left. No props, no text. Truly transparent background (real alpha channel), PNG, square 1:1.
+
+
+=====================================================================
+WHEN A SET IS DONE
+=====================================================================
+Tell Claude "set A is in" (or B, C, D). Claude will check each image, ask you
+to redo any bad ones, then crop, clean up and compress them for the website.
+You don't need to wait until every set is finished.
