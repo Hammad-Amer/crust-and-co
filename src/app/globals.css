@@ -22,3 +22,24 @@ body {
   color: var(--color-espresso);
   font-family: var(--font-body), system-ui, sans-serif;
 }
+
+/* Home hero: slow idle float where neither a fine pointer nor a tilt sensor can drive the tilt (useTilt sets data-float). */
+@keyframes hero-idle-float {
+  0%,
+  100% {
+    transform: translateY(-4px);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+[data-float] .hero-float {
+  animation: hero-idle-float 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-float] .hero-float {
+    animation: none;
+  }
+}

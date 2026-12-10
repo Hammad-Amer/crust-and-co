@@ -1,0 +1,156 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { startTransition, useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
+import { useMotionValue, useScroll } from "motion/react";
+import HeroSlide, { type HeroSlideData } from "./HeroSlide";
+import { useMediaQuery } from "./useTilt";
+
+// The sheet is only needed after a tap on the wings slide: keep it out of the first-load bundle,
+// and start fetching it as soon as the pointer or focus reaches that button.
+const loadSheet = () => import("./WingsSoonSheet");
+const WingsSoonSheet = dynamic(loadSheet);
+
+const REDUCED = "(prefers-reduced-motion: reduce)";
+
+/**
+ * Full-width, swipeable hero. Native scroll-snap does the swiping (so it works before hydration and without JS);
+ * JS adds the dots, desktop arrows, parallax sprites and per-slide tilt.
+ */
+export default function HeroSlider({ slides }: { slides: HeroSlideData[] }) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  const [sheetMounted, setSheetMounted] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
+
+  const { scrollXProgress } = useScroll({ container: scroller });
+  const parallax = useMotionValue(0);
+  const reduce = useMediaQuery(REDUCED);
+  useEffect(() => {
+    parallax.set(reduce ? 0 : 1);
+  }, [reduce, parallax]);
+
+  // The active dot follows whichever slide is mostly in view.
+  useEffect(() => {
+    const root = scroller.current;
+    if (!root) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) setActive(Number((e.target as HTMLElement).dataset.index));
+        }
+      },
+      { root, threshold: 0.6 },
+    );
+    for (const el of root.querySelectorAll<HTMLElement>("[data-index]")) io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const goTo = useCallback((i: number) => {
+    const root = scroller.current;
+    if (!root) return;
+    const behavior = window.matchMedia(REDUCED).matches ? "instant" : "smooth";
+    root.scrollTo({ left: i * root.clientWidth, behavior });
+  }, []);
+
+  const onDot = (e: MouseEvent<HTMLAnchorElement>, i: number) => {
+    e.preventDefault();
+    goTo(i);
+  };
+
+  const openWings = useCallback(() => {
+    startTransition(() => {
+      setSheetMounted(true);
+      setSheetOpen(true);
+    });
+  }, []);
+  const closeWings = useCallback(() => setSheetOpen(false), []);
+  const preloadWings = useCallback(() => void loadSheet(), []);
+
+  const count = slides.length;
+
+  return (
+    <section aria-roledescription="carousel" aria-label="Build your own" className="relative">
+      <div
+        ref={scroller}
+        className="flex h-[calc(100svh-10rem)] min-h-[30rem] snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] md:h-[calc(100svh-3.5rem-4.5rem)] md:max-h-[46rem] md:min-h-[34rem] [&::-webkit-scrollbar]:hidden"
+      >
+        {slides.map((slide, i) => (
+          <div key={slide.id} data-index={i} className="h-full w-full shrink-0 snap-center snap-always">
+            <HeroSlide
+              slide={slide}
+              index={i}
+              count={count}
+              progress={scrollXProgress}
+              parallax={parallax}
+              active={i === active}
+              onWings={openWings}
+              onWingsIntent={preloadWings}
+            />
+          </div>
+        ))}
+      </div>
+
+      <div className="mx-auto flex h-15 max-w-6xl items-center justify-between px-4 md:h-18 lg:px-8">
+        <div className="flex items-center">
+          {slides.map((slide, i) => (
+            <a
+              key={slide.id}
+              href={`#hero-${slide.id}`}
+              onClick={(e) => onDot(e, i)}
+              aria-label={`Slide ${i + 1} of ${count}: ${slide.id[0].toUpperCase()}${slide.id.slice(1)}`}
+              aria-current={i === active ? "true" : undefined}
+              className="group grid size-11 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-tomato"
+            >
+              <span
+                className={`block h-2 rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none ${
+                  i === active ? "w-6 bg-tomato" : "w-2 bg-espresso/25 group-hover:bg-espresso/45"
+                }`}
+              />
+            </a>
+          ))}
+        </div>
+
+        <div className="hidden items-center gap-2 md:flex">
+          <ArrowButton label="Previous slide" disabled={active === 0} onClick={() => goTo(active - 1)} flip />
+          <ArrowButton label="Next slide" disabled={active === count - 1} onClick={() => goTo(active + 1)} />
+        </div>
+      </div>
+
+      {sheetMounted && <WingsSoonSheet open={sheetOpen} onClose={closeWings} />}
+    </section>
+  );
+}
+
+function ArrowButton({
+  label,
+  disabled,
+  onClick,
+  flip,
+}: {
+  label: string;
+  disabled: boolean;
+  onClick: () => void;
+  flip?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      disabled={disabled}
+      onClick={onClick}
+      className="grid size-12 place-items-center rounded-full border border-espresso/15 text-espresso transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tomato disabled:opacity-35 disabled:hover:bg-transparent motion-reduce:transition-none"
+    >
+      <svg
+        aria-hidden
+        viewBox="0 0 24 24"
+        className={`size-5 fill-none stroke-current ${flip ? "-scale-x-100" : ""}`}
+        strokeWidth={1.8}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M5 12h14M13 6l6 6-6 6" />
+      </svg>
+    </button>
+  );
+}
