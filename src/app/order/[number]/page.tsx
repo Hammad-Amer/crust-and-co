@@ -42,7 +42,6 @@ async function OrderDetails({ params }: { params: PageProps<"/order/[number]">["
   const order = await getOrder(await getDb(), number);
   if (!order) notFound();
 
-  const firstName = order.customerName.trim().split(/\s+/)[0];
   const current = Math.max(0, STEPS.findIndex((s) => s.id === order.status));
 
   return (
@@ -50,7 +49,7 @@ async function OrderDetails({ params }: { params: PageProps<"/order/[number]">["
       {/* The ticket: what was ordered is placed, and what happens next. */}
       <section aria-labelledby="order-title" className="order-ticket relative rounded-[1.75rem] bg-surface">
         <div className="px-5 pb-6 pt-6 sm:px-8 sm:pt-8">
-          <p className="font-body text-[0.9375rem] text-espresso/70">Thanks, {firstName}.</p>
+          <p className="font-body text-[0.9375rem] text-espresso/70">Thanks for your order.</p>
           <h1
             id="order-title"
             className="mt-1 font-display text-[2.125rem] italic leading-[1.1] text-espresso sm:text-[2.75rem]"
@@ -58,13 +57,7 @@ async function OrderDetails({ params }: { params: PageProps<"/order/[number]">["
             Order <span className="whitespace-nowrap tabular-nums">{order.number}</span> placed 🎉
           </h1>
           <p className="mt-3 max-w-[46ch] font-body text-[0.9375rem] leading-relaxed text-espresso/75">
-            {order.fulfilment === "delivery" ? (
-              <>
-                Delivery to <span className="whitespace-pre-line text-espresso">{order.address}</span>
-              </>
-            ) : (
-              <>Pickup from Crust &amp; Co.</>
-            )}
+            {order.fulfilment === "delivery" ? "Delivery" : "Pickup"}
           </p>
         </div>
 
@@ -162,10 +155,7 @@ async function OrderDetails({ params }: { params: PageProps<"/order/[number]">["
         </dl>
 
         {order.note && (
-          <div className="mt-6 rounded-2xl border border-espresso/12 px-4 py-3 font-body text-[0.9375rem]">
-            <p className="font-medium text-espresso">Your note</p>
-            <p className="mt-0.5 whitespace-pre-line text-espresso/75">{order.note}</p>
-          </div>
+          <p className="mt-6 font-body text-[0.9375rem] text-espresso/75">Your note for the kitchen is included.</p>
         )}
 
         <p className="mt-6 font-body text-[0.8125rem] text-espresso/65">

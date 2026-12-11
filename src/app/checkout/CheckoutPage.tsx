@@ -65,11 +65,15 @@ export default function CheckoutPage() {
   const placedRef = useRef(false);
   const fields = useRef<Partial<Record<CheckoutField, FieldEl | null>>>({});
 
-  // A new visit gets a new order id; leaving clears the spinner, failure and "placed" states.
+  // A new visit gets a new order id and a clean slate; leaving clears the spinner, failure and "placed" states.
+  // Both ends reset, because a request can finish after the page was hidden (and set "placed" while hidden).
   useLayoutEffect(() => {
     if (!inFlightRef.current) {
       idRef.current = null;
       placedRef.current = false;
+      setPending(false);
+      setFailure(null);
+      setPlaced(null);
     }
     return () => {
       if (inFlightRef.current) return;
@@ -249,7 +253,7 @@ export default function CheckoutPage() {
                     }}
                     rows={2}
                     maxLength={300}
-                    placeholder="Allergies, a buzzer number, extra napkins"
+                    placeholder="Allergies, extra napkins"
                     value={draft.note}
                     onChange={(e) => update("note", e.target.value)}
                   />

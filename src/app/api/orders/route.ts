@@ -24,22 +24,32 @@ export async function POST(req: Request) {
   }
 }
 
+type SafeError = { name: string; code?: string; constraint?: string; message?: string };
+
 /**
- * The parts of a failure that are safe to log. Drizzle's query errors carry the SQL parameters (the customer's
- * name, phone and address), so only names, Postgres codes and constraint names are kept, down the cause chain.
+ * The parts of a failure that are safe to log, down the cause chain. Drizzle's query errors carry the SQL and
+ * its parameters (the customer's name, phone and address) in their message, and Postgres messages can quote
+ * input values, so database errors keep only name, code and constraint. Messages are logged only for errors
+ * that are clearly not query errors (no `code`, no query/params, nothing query-related above them), such as a
+ * PGlite lock or a migration failure.
  */
-function safeErrorInfo(err: unknown): { name: string; code?: string; constraint?: string }[] {
-  const chain: { name: string; code?: string; constraint?: string }[] = [];
+function safeErrorInfo(err: unknown): SafeError[] {
+  const chain: SafeError[] = [];
+  let underQuery = false;
   for (let e = err, depth = 0; depth < 5; depth++) {
     if (!e || typeof e !== "object") {
       if (depth === 0) chain.push({ name: typeof e });
       break;
     }
-    const { name, code, constraint, cause } = e as { name?: unknown; code?: unknown; constraint?: unknown; cause?: unknown };
+    const { name, code, constraint, message, cause } = e as Record<string, unknown>;
+    const safeName = typeof name === "string" ? name : "Error";
+    const isQuery = safeName === "DrizzleQueryError" || "query" in e || "params" in e;
+    underQuery ||= isQuery;
     chain.push({
-      name: typeof name === "string" ? name : "Error",
+      name: safeName,
       ...(typeof code === "string" ? { code } : {}),
       ...(typeof constraint === "string" ? { constraint } : {}),
+      ...(!underQuery && code === undefined && typeof message === "string" ? { message } : {}),
     });
     e = cause;
   }
