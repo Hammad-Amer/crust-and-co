@@ -4,21 +4,12 @@ import Link from "next/link";
 import DealBadge from "@/components/builder/DealBadge";
 import BurgerPreview from "@/components/burger/BurgerPreview";
 import PizzaPreview from "@/components/pizza/PizzaPreview";
-import { DEALS, PIZZA_SIZES, type ItemConfig } from "@/lib/catalog";
+import { DEALS, type ItemConfig } from "@/lib/catalog";
+import { itemName } from "@/lib/item-name";
 import { describe, formatPrice } from "@/lib/pricing";
 import { MAX_QTY, cartLines, useCart } from "@/store/cart";
 
 export type Line = ReturnType<typeof cartLines>[number];
-
-/** Short product name for a line, e.g. "Large pizza" or "Double beef burger". */
-export function itemName(c: ItemConfig): string {
-  if (c.product === "pizza") {
-    const size = PIZZA_SIZES.find((s) => s.id === c.size)?.label.split(" ")[0] ?? "";
-    return `${size} pizza`.trim();
-  }
-  const name = `${c.double ? "Double " : ""}${c.patty} burger`;
-  return name[0].toUpperCase() + name.slice(1);
-}
 
 /** The built item, still, on a small surface tile. Decorative: the name and summary sit next to it. */
 function Thumbnail({ config }: { config: ItemConfig }) {

@@ -43,3 +43,42 @@ body {
     animation: none;
   }
 }
+
+/* Order confirmation: the ticket settles in once, then the "Placed" dot pings once. Transform/opacity only. */
+@keyframes order-ticket-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes order-ping {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+.order-ticket {
+  animation: order-ticket-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.order-ping {
+  opacity: 0;
+  animation: order-ping 0.9s ease-out 0.4s 2 both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .order-ticket,
+  .order-ping {
+    animation: none;
+  }
+}

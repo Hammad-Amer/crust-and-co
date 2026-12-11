@@ -4,6 +4,7 @@ import { persist, type PersistStorage } from "zustand/middleware";
 import { DEALS, type DealId, type ItemConfig } from "@/lib/catalog";
 import { linePrice } from "@/lib/pricing";
 import { itemConfigSchema } from "@/lib/schemas";
+import { uuid } from "@/lib/uuid";
 
 export interface CartItem {
   id: string;
@@ -87,7 +88,7 @@ export const useCart = create<CartState>()(
     (set) => ({
       items: [],
       add: (config, dealId) => {
-        const id = crypto.randomUUID();
+        const id = uuid();
         set((s) => ({ items: [...s.items, { id, config, dealId, quantity: 1 }] }));
         return id;
       },
