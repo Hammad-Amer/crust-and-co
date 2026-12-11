@@ -1,36 +1,131 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Crust & Co.
 
-## Getting Started
+A mobile-first food-ordering demo for a pizza and burger kitchen. You build your own pizza or burger and watch it
+come together on screen, choice by choice: the crust, sauce, cheese and every topping land on a real-looking pizza,
+and a burger stacks up layer by layer. Then you add it to the cart, edit it, and place a test order that is saved
+in a database and confirmed with an order number.
 
-First, run the development server:
+It is built to feel premium and stay light on a phone: the food is made of small compressed photo layers moved
+with transforms only, everything works without animation, and the menu is usable with reduced motion turned on.
+
+**Live demo:** coming soon (Task 13)
+
+> **Test orders only.** Checkout takes no payment. An order is saved so you can see it confirmed, and nothing is
+> charged.
+
+## Features
+
+- **Home** with a swipeable hero (pizza, burger, wings) that works with native scroll snapping before any script
+  loads, a gentle tilt and parallax on top, and deal banners that open the matching build.
+- **Pizza builder:** size, crust, sauce, cheese (plus extra cheese) and any of ten toppings. Each choice appears on
+  the pizza right away; toppings are scattered evenly and keep their place when the crust or size changes.
+- **Burger builder:** bun, single or double patty, cheese, bacon, veg and up to two sauces, shown as a side-on
+  stack. Drawn layers stand in until the burger photos arrive, then the real photos take over automatically.
+- **Deals** that apply when a build qualifies, with the saving shown on the builder, in the cart and at checkout.
+- **Live total** with an "Add to cart" bar always within thumb reach.
+- **Cart** as a drawer on any page and as a full page: change quantities, remove lines, or **edit** an item, which
+  reopens the builder with its choices. The cart is saved in the browser.
+- **Checkout** in a few taps: name, phone, pickup or delivery (with a free-delivery threshold) and a note. The
+  server re-validates the order and recomputes every price from the catalog; the browser's totals are never
+  trusted.
+- **Order confirmation** with the order number, the items and a status timeline.
+- **Accessible:** real buttons and links with names, visible focus rings, a skip link, focus kept inside open
+  sheets and returned on close, a politely announced total, AA colour contrast, and full use with reduced motion.
+
+## Stack
+
+- [Next.js 16](https://nextjs.org) (App Router, Cache Components, Turbopack) with React 19 and TypeScript
+- Tailwind CSS v4
+- [Motion](https://motion.dev) for the builder animations, loaded lazily so it stays out of the first paint
+- Zustand for the cart (persisted to `localStorage`)
+- Zod for order validation on the server and the checkout form
+- Drizzle ORM with Postgres: [PGlite](https://pglite.dev) locally (no setup), [Neon](https://neon.tech) in
+  production
+- sharp for the image pipeline (raw photos to small transparent WebP layers)
+
+## Local setup
+
+Requires Node.js 20.9 or newer.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open <http://localhost:3000>.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+That is all: with no database configured, orders go to an embedded PGlite database stored in `.data/pglite`
+(created and migrated on the first order). Delete that folder to start fresh.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+To use a real Postgres database (Neon), set `DATABASE_URL` before starting, for example in `.env.local`:
 
-## Learn More
+```bash
+DATABASE_URL=postgres://user:password@host/dbname?sslmode=require
+```
 
-To learn more about Next.js, take a look at the following resources:
+Migrations in `drizzle/` run automatically the first time the app talks to the database.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Script                | What it does                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------ |
+| `npm run dev`         | Development server with hot reload                                                   |
+| `npm run build`       | Production build                                                                     |
+| `npm start`           | Serve the production build (`npm start -- -p 3200` for another port)                 |
+| `npm run lint`        | ESLint                                                                               |
+| `npm run images`      | Turn the raw photos in `assets-raw/` into WebP layers in `public/food/` (see below) |
+| `npm run db:generate` | Generate a new SQL migration after changing `src/db/schema.ts`                       |
 
-## Deploy on Vercel
+Tests are kept local to the development machine and are not part of this repository.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Images
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The food is photography generated from the prompt packs in `image-prompts.txt` and `image-prompts-gemini.txt`,
+saved to `assets-raw/` (not committed), and processed by `npm run images` into `public/food/` plus a manifest the
+app reads. Every image comes in a tiny thumbnail and two or three widths, so a phone only downloads what it shows.
+See [docs/images.md](docs/images.md) for naming rules, the blue-background workflow and the images still to come.
+
+## Project structure
+
+```
+src/
+  app/                    routes (App Router)
+    page.tsx              home: hero slider, deals, how it works
+    pizza/  burger/       the builders (server shell + client builder)
+    cart/                 full cart page
+    checkout/             checkout form
+    order/[number]/       order confirmation
+    api/orders/           POST /api/orders: validate, price and store an order
+  components/
+    builder/              shared builder frame, option chips, sticky total bar
+    pizza/  burger/       the layered previews and option groups
+    cart/                 cart drawer, lines and summary
+    home/                 hero slider, slides, deal banners, wings sheet
+    motion/               lazy Motion features
+    Sheet.tsx             accessible bottom sheet / side panel
+  lib/
+    catalog.ts            every product, option, price, deal and image key (single source of truth)
+    pricing.ts            prices, deals, totals and item descriptions
+    schemas.ts            Zod schemas for orders (server and checkout)
+    config-guard.ts       light validation of saved cart items in the browser
+    scatter.ts            even, stable topping placement
+    burger-stack.ts       burger layer order and heights
+    url-config.ts         builder state <-> URL query
+    food.ts               image URLs from the generated manifest
+  store/                  cart and UI state (Zustand)
+  db/                     Drizzle schema, connection (PGlite or Neon) and order queries
+  generated/              food-manifest.json, written by `npm run images`
+scripts/                  image pipeline
+drizzle/                  SQL migrations
+public/food/              processed WebP images
+docs/                     design spec, plan and the image guide
+```
+
+## Roadmap
+
+| Phase   | Scope                                                                                                     |
+| ------- | --------------------------------------------------------------------------------------------------------- |
+| **1**   | This demo: hero, pizza and burger builders, cart, checkout with a saved test order, confirmation.         |
+| **1b**  | Wings builder, once the wings photos (Set D) are in. Until then the wings slide opens a "coming soon".    |
+| **2**   | Shopping assistant: order in plain language, driving the same builder state; recommendations; order status questions. |
+| **3**   | Admin panel: sign-in, order management (cancel, modify, track), stock and back-orders, customers, products and pricing in the database, sales analytics. |
