@@ -139,6 +139,14 @@ export const BURGER_SAUCES: Option<BurgerSauce>[] = [
   { id: "house", label: "House sauce", priceCents: 0 },
 ];
 
+/** The one set of sauce tones: the preview draws the drips in them and the option chips use them as swatches. */
+export const BURGER_SAUCE_COLOURS: Record<BurgerSauce, string> = {
+  ketchup: "#B3261E",
+  mayo: "#F4EBD0",
+  bbq: "#5A2A14",
+  house: "#E89A3C",
+};
+
 export const DEFAULT_PIZZA: PizzaConfig = {
   product: "pizza",
   size: "M",

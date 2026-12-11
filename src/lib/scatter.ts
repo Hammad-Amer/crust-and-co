@@ -121,8 +121,10 @@ export const TOPPING_POINTS = Object.fromEntries(
   PIZZA_TOPPINGS.map((t) => [t.id, PIECES[t.id].map(({ x, y }) => ({ x, y }))]),
 ) as Record<PizzaTopping, { x: number; y: number }[]>;
 
+/** Pieces for each topping, in order; duplicates and unknown ids are skipped. */
 export function placeToppings(toppings: PizzaTopping[]): Placement[] {
-  return toppings.flatMap((topping) =>
+  const unique = [...new Set(toppings)].filter((t) => Object.hasOwn(PIECES, t));
+  return unique.flatMap((topping) =>
     PIECES[topping].map((p, i) => ({
       topping,
       key: `${topping}-${i}`,

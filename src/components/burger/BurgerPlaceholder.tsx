@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from "react";
-import type { BurgerSauce } from "@/lib/catalog";
+import { BURGER_SAUCE_COLOURS, type BurgerSauce } from "@/lib/catalog";
 import { thicknessOf, type BurgerLayer } from "@/lib/burger-stack";
 
 /**
@@ -542,13 +542,6 @@ function Pickles({ id }: { id: Id }) {
 
 /* ---------- sauce ---------- */
 
-const SAUCE_COLOURS: Record<BurgerSauce, string> = {
-  ketchup: "#B3261E",
-  mayo: "#F4EBD0",
-  bbq: "#5A2A14",
-  house: "#E89A3C",
-};
-
 /** [x, length] of each drip hanging from the sauce band. */
 const DRIPS: [number, number][] = [[13, 4.2], [30, 2.4], [51, 5.6], [69, 3], [86, 4.6]];
 const DRIP_PATH = (() => {
@@ -566,7 +559,7 @@ function SauceDrip({ sauce, flip }: { sauce: BurgerSauce; flip: boolean }) {
     <g transform={flip ? "matrix(-1 0 0 1 100 0)" : undefined}>
       <path
         d={DRIP_PATH}
-        fill={SAUCE_COLOURS[sauce]}
+        fill={BURGER_SAUCE_COLOURS[sauce]}
         stroke={light ? "#D8C79C" : "none"}
         strokeWidth={light ? 0.25 : 0}
       />

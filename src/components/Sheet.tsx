@@ -12,6 +12,27 @@ const INSTANT: Transition = { duration: 0 };
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+/**
+ * Page scroll lock shared by every open sheet: the first lock saves the page's overflow, the last unlock
+ * restores it, so sheets that open or close in any order never leave the page locked (or unlocked).
+ */
+let scrollLocks = 0;
+let savedOverflow = "";
+
+function lockScroll(): () => void {
+  const html = document.documentElement;
+  if (scrollLocks++ === 0) {
+    savedOverflow = html.style.overflow;
+    html.style.overflow = "hidden";
+  }
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    if (--scrollLocks === 0) html.style.overflow = savedOverflow;
+  };
+}
+
 /** Where the panel sits: a bottom sheet (a centred card from 768 px), or a bottom sheet that becomes a right panel from 768 px. */
 export type SheetSide = "bottom" | "responsive-right";
 
@@ -54,16 +75,14 @@ export default function Sheet({ open, onClose, returnFocusTo, ...panel }: SheetP
   useEffect(() => {
     if (!open) return;
     const trigger = returnFocusTo.current;
-    const html = document.documentElement;
-    const overflow = html.style.overflow;
-    html.style.overflow = "hidden";
+    const unlockScroll = lockScroll();
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
-      html.style.overflow = overflow;
+      unlockScroll();
       if (trigger?.isConnected) trigger.focus({ preventScroll: true });
     };
   }, [open, onClose, returnFocusTo]);

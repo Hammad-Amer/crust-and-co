@@ -1,7 +1,8 @@
 import Chip from "@/components/builder/Chip";
 import OptionGroup from "@/components/builder/OptionGroup";
 import {
-  BUNS, BURGER_BACON_CENTS, BURGER_CHEESES, BURGER_DOUBLE_CENTS, BURGER_SAUCES, MAX_BURGER_SAUCES, PATTIES, VEGS,
+  BUNS, BURGER_BACON_CENTS, BURGER_CHEESES, BURGER_DOUBLE_CENTS, BURGER_SAUCE_COLOURS, BURGER_SAUCES, MAX_BURGER_SAUCES,
+  PATTIES, VEGS,
   type BurgerConfig, type BurgerSauce, type Option, type Veg,
 } from "@/lib/catalog";
 import { hasFood } from "@/lib/food";
@@ -11,14 +12,6 @@ interface BurgerOptionsProps {
   config: BurgerConfig;
   onChange: (next: BurgerConfig) => void;
 }
-
-/** Same tones the preview draws the sauces in. */
-const SAUCE_SWATCH: Record<BurgerSauce, string> = {
-  ketchup: "#B3261E",
-  mayo: "#F4EBD0",
-  bbq: "#5A2A14",
-  house: "#E89A3C",
-};
 
 /**
  * Thumbnails only when every pictured option in the group has its photo, so a group never mixes a photo
@@ -120,7 +113,7 @@ export default function BurgerOptions({ config, onChange }: BurgerOptionsProps) 
               disabled={!selected && sauceFull}
               onClick={() => toggleSauce(o.id)}
               label={o.label}
-              swatch={SAUCE_SWATCH[o.id]}
+              swatch={BURGER_SAUCE_COLOURS[o.id]}
             />
           );
         })}

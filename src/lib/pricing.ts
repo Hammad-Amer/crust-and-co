@@ -37,7 +37,9 @@ export function linePrice(
   const unitCents = priceOf(c);
   const deal = dealId ? DEALS[dealId] : undefined;
   if (deal && deal.qualifies(c)) {
-    return { unitCents, discountCents: priceOf(deal.preset) - deal.priceCents, dealApplied: true };
+    // Never more than the item costs, so a line can't go below zero.
+    const discountCents = Math.max(0, Math.min(unitCents, priceOf(deal.preset) - deal.priceCents));
+    return { unitCents, discountCents, dealApplied: true };
   }
   return { unitCents, discountCents: 0, dealApplied: false };
 }

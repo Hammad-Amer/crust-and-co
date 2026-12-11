@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { MAX_BURGER_SAUCES } from "./catalog";
 
+/** A phone number has at least this many digits, whatever separators it uses. */
+const MIN_PHONE_DIGITS = 7;
+
 const unique = <T extends z.ZodType>(item: T) =>
   z.array(item).refine((a) => new Set(a).size === a.length, "Duplicates not allowed");
 
@@ -38,7 +41,12 @@ export const orderRequestSchema = z
     clientOrderId: z.uuid(),
     customer: z.strictObject({
       name: z.string().trim().min(1).max(60),
-      phone: z.string().min(7).max(20).regex(/^[0-9\s+\-()]+$/, "Invalid phone number"),
+      phone: z
+        .string()
+        .min(7)
+        .max(20)
+        .regex(/^[0-9\s+\-()]+$/, "Invalid phone number")
+        .refine((v) => (v.match(/\d/g)?.length ?? 0) >= MIN_PHONE_DIGITS, "Invalid phone number"),
     }),
     fulfilment: z.enum(["pickup", "delivery"]),
     address: z.string().trim().max(200).optional(),
