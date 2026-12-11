@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import type { MouseEvent } from "react";
-import { preloadCartDrawer } from "@/components/cart/CartDrawerHost";
 import { cartCount, useCart, useCartHydrated } from "@/store/cart";
 import { useUI } from "@/store/ui";
 
@@ -14,6 +13,7 @@ export default function CartButton() {
   const hydrated = useCartHydrated();
   const count = useCart((s) => cartCount(s.items));
   const openCart = useUI((s) => s.openCart);
+  const warmCart = useUI((s) => s.warmCart);
   const shown = hydrated ? count : 0;
 
   const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
@@ -28,9 +28,9 @@ export default function CartButton() {
       href="/cart"
       prefetch={false}
       onClick={onClick}
-      onPointerEnter={preloadCartDrawer}
-      onFocus={preloadCartDrawer}
-      onTouchStart={preloadCartDrawer}
+      onPointerEnter={warmCart}
+      onFocus={warmCart}
+      onTouchStart={warmCart}
       aria-haspopup="dialog"
       aria-label={shown > 0 ? `Cart, ${shown} ${shown === 1 ? "item" : "items"}` : "Cart"}
       className="relative grid size-11 place-items-center rounded-full text-espresso transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tomato motion-reduce:transition-none"
