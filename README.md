@@ -63,7 +63,13 @@ To use a real Postgres database (Neon), set `DATABASE_URL` before starting, for 
 DATABASE_URL=postgres://user:password@host/dbname?sslmode=require
 ```
 
-Migrations in `drizzle/` run automatically the first time the app talks to the database.
+Apply the migrations in `drizzle/` to that database once, and again after every schema change:
+
+```bash
+npm run db:migrate
+```
+
+(PGlite applies them by itself; Neon does not, so requests never wait on a migration check.)
 
 ## Scripts
 
@@ -75,6 +81,7 @@ Migrations in `drizzle/` run automatically the first time the app talks to the d
 | `npm run lint`        | ESLint                                                                               |
 | `npm run images`      | Turn the raw photos in `assets-raw/` into WebP layers in `public/food/` (see below) |
 | `npm run db:generate` | Generate a new SQL migration after changing `src/db/schema.ts`                       |
+| `npm run db:migrate`  | Apply `drizzle/` migrations to the Postgres in `DATABASE_URL` (reads `.env.local`)   |
 
 Tests are kept local to the development machine and are not part of this repository.
 

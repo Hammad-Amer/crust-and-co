@@ -18,13 +18,12 @@ async function openPglite(dataDir?: string): Promise<Db> {
   return db;
 }
 
+// Neon's schema is applied once per change with `npm run db:migrate`, not on each cold start:
+// the deployed function doesn't need ./drizzle bundled, and requests don't pay for a migration check.
 async function openNeon(url: string): Promise<Db> {
   const { neon } = await import("@neondatabase/serverless");
   const { drizzle } = await import("drizzle-orm/neon-http");
-  const { migrate } = await import("drizzle-orm/neon-http/migrator");
-  const db = drizzle({ client: neon(url), schema });
-  await migrate(db, { migrationsFolder: MIGRATIONS });
-  return db;
+  return drizzle({ client: neon(url), schema });
 }
 
 // One connection (and one migration run) per process. Kept on globalThis so Next dev HMR
