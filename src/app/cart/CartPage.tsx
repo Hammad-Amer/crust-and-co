@@ -15,7 +15,7 @@ export default function CartPage() {
   const filled = hydrated && count > 0;
 
   return (
-    <main className="mx-auto w-full max-w-5xl flex-1 px-5 pb-[calc(2.5rem+env(safe-area-inset-bottom))] pt-2 lg:px-8 lg:pt-6">
+    <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-5 pb-[calc(2.5rem+env(safe-area-inset-bottom))] pt-2 lg:px-8 lg:pt-6">
       <h1
         ref={heading}
         tabIndex={-1}
@@ -28,7 +28,11 @@ export default function CartPage() {
       </p>
 
       <div className="mt-3 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-14">
-        <section aria-label="Items">
+        {/* Names the list, and keeps the heading levels in order (h1, then the lines' h3s under an h2). */}
+        <section aria-labelledby="cart-items">
+          <h2 id="cart-items" className="sr-only">
+            Items
+          </h2>
           {!hydrated ? <CartSkeleton /> : count === 0 ? <CartEmpty /> : <CartList onRemoved={focusHeading} />}
         </section>
 

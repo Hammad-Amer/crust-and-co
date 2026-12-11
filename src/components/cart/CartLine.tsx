@@ -66,7 +66,7 @@ export default function CartLine({
         </div>
         <p className="mt-0.5 font-body text-[0.8125rem] leading-snug text-espresso/70">{describe(config)}</p>
         {quantity > 1 && (
-          <p className="mt-0.5 font-body text-xs tabular-nums text-espresso/60">{formatPrice(each)} each</p>
+          <p className="mt-0.5 font-body text-xs tabular-nums text-espresso/65">{formatPrice(each)} each</p>
         )}
         {dealApplied && dealId && (
           <div className="mt-2">

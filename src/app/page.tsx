@@ -61,7 +61,7 @@ export default function Home() {
         </div>
       </header>
 
-      <main className="flex-1">
+      <main id="main" className="flex-1">
         <HeroSlider slides={SLIDES} />
 
         <section aria-labelledby="deals" className="mx-auto w-full max-w-6xl px-6 pt-6 lg:px-10 lg:pt-10">

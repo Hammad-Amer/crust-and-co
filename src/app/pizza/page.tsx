@@ -44,9 +44,9 @@ function BuilderFallback() {
             </div>
           </div>
         </div>
-        <div className="px-5 pt-3 lg:pt-6">
+        <main id="main" className="px-5 pt-3 lg:pt-6">
           <p className="font-display text-[2rem] italic leading-tight text-espresso">Build your pizza</p>
-        </div>
+        </main>
       </div>
     </div>
   );

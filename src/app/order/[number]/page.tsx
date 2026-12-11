@@ -45,7 +45,7 @@ async function OrderDetails({ params }: { params: PageProps<"/order/[number]">["
   const current = Math.max(0, STEPS.findIndex((s) => s.id === order.status));
 
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-5 pb-[calc(3rem+env(safe-area-inset-bottom))] pt-2 lg:pt-6">
+    <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-5 pb-[calc(3rem+env(safe-area-inset-bottom))] pt-2 lg:pt-6">
       {/* The ticket: what was ordered is placed, and what happens next. */}
       <section aria-labelledby="order-title" className="order-ticket relative rounded-[1.75rem] bg-surface">
         <div className="px-5 pb-6 pt-6 sm:px-8 sm:pt-8">
@@ -90,7 +90,7 @@ async function OrderDetails({ params }: { params: PageProps<"/order/[number]">["
                   />
                 </span>
                 <span
-                  className={`mt-2 font-body text-[0.9375rem] ${isCurrent ? "font-semibold text-espresso" : done ? "text-espresso" : "text-espresso/60"}`}
+                  className={`mt-2 font-body text-[0.9375rem] ${isCurrent ? "font-semibold text-espresso" : done ? "text-espresso" : "text-espresso/65"}`}
                 >
                   {step.label}
                 </span>
@@ -129,7 +129,7 @@ async function OrderDetails({ params }: { params: PageProps<"/order/[number]">["
                 </div>
                 <p className="mt-0.5 font-body text-[0.8125rem] leading-snug text-espresso/70">{item.summary}</p>
                 {item.quantity > 1 && (
-                  <p className="mt-0.5 font-body text-xs tabular-nums text-espresso/60">{formatPrice(each)} each</p>
+                  <p className="mt-0.5 font-body text-xs tabular-nums text-espresso/65">{formatPrice(each)} each</p>
                 )}
                 {deal && (
                   <div className="mt-2">
@@ -176,7 +176,7 @@ async function OrderDetails({ params }: { params: PageProps<"/order/[number]">["
 /** Prerendered placeholder while the order loads. */
 function OrderSkeleton() {
   return (
-    <main aria-busy="true" className="mx-auto w-full max-w-3xl flex-1 px-5 pt-2 lg:pt-6">
+    <main id="main" aria-busy="true" className="mx-auto w-full max-w-3xl flex-1 px-5 pt-2 lg:pt-6">
       <span className="sr-only">Loading your order</span>
       <div aria-hidden>
         <div className="h-64 rounded-[1.75rem] bg-surface/70" />

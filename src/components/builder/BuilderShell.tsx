@@ -77,7 +77,7 @@ export default function BuilderShell({
           />
         </div>
 
-        <main className="relative px-5 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-3 lg:pt-6">{children}</main>
+        <main id="main" className="relative px-5 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-3 lg:pt-6">{children}</main>
       </div>
 
       <StickyBar

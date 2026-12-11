@@ -164,7 +164,7 @@ export default function CheckoutPage() {
   };
 
   return (
-    <main className="mx-auto w-full max-w-5xl flex-1 px-5 pb-[calc(9rem+env(safe-area-inset-bottom))] pt-2 lg:px-8 lg:pb-12 lg:pt-6">
+    <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-5 pb-[calc(9rem+env(safe-area-inset-bottom))] pt-2 lg:px-8 lg:pb-12 lg:pt-6">
       <h1 className="font-display text-[2.25rem] italic leading-tight text-espresso md:text-[2.75rem]">Checkout</h1>
       {placed ? (
         <PlacedNotice number={placed} />
@@ -295,7 +295,7 @@ function TestOrderBanner() {
 }
 
 const INPUT =
-  "block w-full rounded-2xl border bg-cream px-4 py-3 font-body text-base text-espresso placeholder:text-espresso/45 transition-colors focus:outline-2 focus:outline-offset-2 focus:outline-tomato motion-reduce:transition-none";
+  "block w-full rounded-2xl border bg-cream px-4 py-3 font-body text-base text-espresso placeholder:text-espresso/65 transition-colors focus:outline-2 focus:outline-offset-2 focus:outline-tomato motion-reduce:transition-none";
 
 interface FieldProps {
   id: string;
@@ -327,7 +327,7 @@ function TextField({
     <div>
       <label htmlFor={id} className="block font-body text-[0.9375rem] font-medium text-espresso">
         {label}
-        {optional && <span className="font-normal text-espresso/60"> (optional)</span>}
+        {optional && <span className="font-normal text-espresso/65"> (optional)</span>}
       </label>
       {hint && (
         <p id={hintId} className="mt-0.5 font-body text-[0.8125rem] text-espresso/65">

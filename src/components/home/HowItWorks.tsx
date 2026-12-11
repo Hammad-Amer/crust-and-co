@@ -16,7 +16,7 @@ export default function HowItWorks() {
           <li key={step.title} className="flex gap-4 md:flex-col md:gap-3">
             <span
               aria-hidden
-              className="grid size-11 shrink-0 place-items-center rounded-full bg-surface font-display text-xl italic text-tomato"
+              className="grid size-11 shrink-0 place-items-center rounded-full bg-surface font-display text-2xl italic text-tomato"
             >
               {i + 1}
             </span>

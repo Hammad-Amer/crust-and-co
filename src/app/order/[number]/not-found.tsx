@@ -5,7 +5,7 @@ import { OrderShell } from "./OrderShell";
 export default function OrderNotFound() {
   return (
     <OrderShell>
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center px-5 pb-12 pt-10 text-center">
+      <main id="main" className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center px-5 pb-12 pt-10 text-center">
         <div
           aria-hidden
           className="grid size-28 place-items-center rounded-full bg-surface shadow-[inset_0_0_0_1px_rgb(42_26_18/0.06),inset_0_-12px_26px_-16px_rgb(42_26_18/0.35)]"
