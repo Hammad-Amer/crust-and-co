@@ -21,10 +21,20 @@ export default function CartDrawerHost() {
   // Settles on page load, so the drawer opens straight onto the lines rather than a skeleton.
   const hydrated = useCartHydrated();
 
-  // Fetch the sheet's animation code alongside the drawer's own chunk, not after it.
+  // Fetch the sheets' animation code alongside the drawer's own chunk, not after it: on the first sign of
+  // intent, or anyway once the page has loaded and the browser is idle, so a sheet never waits on it.
   useEffect(() => {
     if (warm) void loadMotionFeatures();
   }, [warm]);
+  useEffect(() => {
+    const load = () => void loadMotionFeatures();
+    if (typeof requestIdleCallback === "function") {
+      const id = requestIdleCallback(load, { timeout: 5000 });
+      return () => cancelIdleCallback(id);
+    }
+    const id = setTimeout(load, 3000);
+    return () => clearTimeout(id);
+  }, []);
 
   // Close only when the pathname actually changes: not on mount, nor when effects re-run (StrictMode, a reveal).
   const lastPath = useRef(pathname);
