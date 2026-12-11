@@ -10,6 +10,13 @@ with transforms only, everything works without animation, and the menu is usable
 
 **Live demo:** <https://crust-and-co-omega.vercel.app>
 
+<p align="center">
+  <img src="docs/screenshots/home.webp" width="200" alt="Home page: swipeable hero with a pepperoni pizza and a Customize &amp; Order button">
+  <img src="docs/screenshots/pizza.webp" width="200" alt="Pizza builder: pepperoni, mushroom, green pepper and basil shown on the pizza">
+  <img src="docs/screenshots/burger.webp" width="200" alt="Burger builder: double beef patty stack with cheddar, bacon and salad">
+  <img src="docs/screenshots/cart.webp" width="200" alt="Cart with a large pizza and a double burger, total $36.80">
+</p>
+
 > **Test orders only.** Checkout takes no payment. An order is saved so you can see it confirmed, and nothing is
 > charged.
 
