@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import MotionProvider from "@/components/motion/MotionProvider";
 import CartPage from "./CartPage";
 
 export const metadata: Metadata = {
@@ -21,7 +22,9 @@ export default function Cart() {
           </Link>
         </div>
       </header>
-      <CartPage />
+      <MotionProvider>
+        <CartPage />
+      </MotionProvider>
     </div>
   );
 }

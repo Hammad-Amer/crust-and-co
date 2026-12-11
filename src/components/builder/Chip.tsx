@@ -62,7 +62,7 @@ export default function Chip({
             selected ? "ring-2 ring-cream/80" : "",
           ].join(" ")}
         >
-          {image && <FoodImage name={image} sizes="32px" className="size-full object-cover scale-[1.15]" />}
+          {image && <FoodImage name={image} thumb className="size-full object-cover scale-[1.15]" />}
           {!image && swatch && (
             <span
               className="size-5 rounded-full shadow-[inset_0_-2px_3px_rgb(42_26_18/0.25),inset_0_0_0_1px_rgb(42_26_18/0.12)]"

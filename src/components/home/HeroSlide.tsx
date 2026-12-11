@@ -3,7 +3,6 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRef } from "react";
-import { motion, useTransform, type MotionValue } from "motion/react";
 import FoodImage from "@/components/FoodImage";
 import { DEALS, type BurgerConfig, type PizzaConfig } from "@/lib/catalog";
 import { hasFood } from "@/lib/food";
@@ -52,41 +51,38 @@ interface Sprite {
   name: string;
   /** Position and size on the stage, as Tailwind classes. */
   className: string;
-  /** Extra travel while swiping, as a fraction of a slide width: bigger reads as closer. */
+  /** Extra travel while swiping, as a fraction of a slide width: bigger reads as closer. Read by HeroSlider. */
   rate: number;
 }
 
 const SPRITE_SIZES = "(min-width: 768px) 96px, 15vw";
 
-/** Three loose ingredients per slide, arranged a little differently each time. */
-const SPRITES: Sprite[][] = [
-  [
+/**
+ * Loose garnishes per slide, drawn from what goes into that food: pizza gets basil and pepperoni, the burger
+ * red onion and basil, the wings jalapeño and basil. Any sprite without its photo is left out.
+ */
+const SPRITES: Record<HeroSlideId, Sprite[]> = {
+  pizza: [
     { name: "top-basil", className: "left-[4%] top-[6%] w-[15%] -rotate-[18deg]", rate: 0.16 },
     { name: "top-pepperoni", className: "right-[2%] top-[30%] w-[12%] rotate-12", rate: 0.42 },
-    { name: "top-olive", className: "bottom-[6%] left-[12%] w-[8%]", rate: 0.7 },
+    { name: "top-pepperoni", className: "bottom-[6%] left-[12%] w-[9%] -rotate-[30deg]", rate: 0.7 },
   ],
-  [
+  burger: [
     { name: "top-basil", className: "right-[6%] top-[4%] w-[14%] rotate-[24deg]", rate: 0.2 },
-    { name: "top-pepperoni", className: "left-[1%] top-[44%] w-[11%] -rotate-6", rate: 0.5 },
-    { name: "top-olive", className: "bottom-[8%] right-[10%] w-[8%]", rate: 0.75 },
+    { name: "top-red-onion", className: "left-[1%] top-[44%] w-[12%] -rotate-6", rate: 0.5 },
+    { name: "top-red-onion", className: "bottom-[8%] right-[10%] w-[9%] rotate-[40deg]", rate: 0.75 },
   ],
-  [
+  wings: [
     { name: "top-basil", className: "left-[8%] top-[8%] w-[13%] rotate-[10deg]", rate: 0.18 },
-    { name: "top-pepperoni", className: "right-[6%] top-[10%] w-[10%] -rotate-12", rate: 0.46 },
-    { name: "top-olive", className: "bottom-[10%] right-[18%] w-[7%]", rate: 0.68 },
+    { name: "top-jalapeno", className: "right-[6%] top-[10%] w-[10%] -rotate-12", rate: 0.46 },
+    { name: "top-jalapeno", className: "bottom-[10%] right-[18%] w-[8%] rotate-[28deg]", rate: 0.68 },
   ],
-];
-
-const round = (v: number) => Math.round(v * 100) / 100;
+};
 
 interface HeroSlideProps {
   slide: HeroSlideData;
   index: number;
   count: number;
-  /** The slider's horizontal scroll progress, 0–1. */
-  progress: MotionValue<number>;
-  /** 1 once mounted without reduced motion, else 0: parallax is off on the server and with reduced motion. */
-  parallax: MotionValue<number>;
   active: boolean;
   /** Opens the wings sheet; gets the button so focus can return to it when the sheet closes. */
   onWings: (trigger: HTMLElement) => void;
@@ -97,14 +93,13 @@ export default function HeroSlide({
   slide,
   index,
   count,
-  progress,
-  parallax,
   active,
   onWings,
   onWingsIntent,
 }: HeroSlideProps) {
   const ref = useRef<HTMLElement>(null);
-  const { rotateX, rotateY } = useTilt(ref, active);
+  const art = useRef<HTMLDivElement>(null);
+  useTilt(ref, art, active);
   const first = index === 0;
 
   const cta =
@@ -127,16 +122,18 @@ export default function HeroSlide({
             className="absolute left-1/2 top-1/2 aspect-square h-[94%] max-h-[min(96vw,40rem)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-surface shadow-[inset_0_0_0_1px_rgb(42_26_18/0.05),inset_0_-24px_48px_-30px_rgb(42_26_18/0.4)] md:h-[78%]"
           />
 
-          {SPRITES[index % SPRITES.length].map((s) => (
-            <ParallaxSprite key={s.name} sprite={s} index={index} count={count} progress={progress} parallax={parallax} />
-          ))}
+          {SPRITES[slide.id]
+            .filter((s) => hasFood(s.name))
+            .map((s, i) => (
+              <ParallaxSprite key={i} sprite={s} />
+            ))}
 
           <div className="relative [perspective:900px]">
             <div aria-hidden className={`absolute ${SHADOW[slide.id]}`} />
             <div className="hero-float">
-              <motion.div className="will-change-transform" style={{ rotateX, rotateY }}>
-                <SlideArt slide={slide} eager={first} />
-              </motion.div>
+              <div ref={art} className="will-change-transform">
+                <SlideArt slide={slide} priority={first} />
+              </div>
             </div>
           </div>
         </div>
@@ -174,7 +171,7 @@ export default function HeroSlide({
   );
 }
 
-function SlideArt({ slide, eager }: { slide: HeroSlideData; eager: boolean }) {
+function SlideArt({ slide, priority }: { slide: HeroSlideData; priority: boolean }) {
   const width = ART_WIDTH[slide.id];
   if (hasFood(slide.art)) {
     return (
@@ -182,7 +179,7 @@ function SlideArt({ slide, eager }: { slide: HeroSlideData; eager: boolean }) {
         name={slide.art}
         alt={slide.alt}
         sizes={ART_SIZES[slide.id]}
-        eager={eager}
+        priority={priority}
         className={`block h-auto select-none ${width}`}
       />
     );
@@ -212,31 +209,15 @@ function SlideArt({ slide, eager }: { slide: HeroSlideData; eager: boolean }) {
   );
 }
 
-function ParallaxSprite({
-  sprite,
-  index,
-  count,
-  progress,
-  parallax,
-}: {
-  sprite: Sprite;
-  index: number;
-  count: number;
-  progress: MotionValue<number>;
-  parallax: MotionValue<number>;
-}) {
-  // -1 while the slide waits to the right, 0 centred, 1 once swiped past: the sprite leads and trails the slide.
-  const x = useTransform(() => {
-    const local = progress.get() * (count - 1) - index;
-    return `${round(-local * sprite.rate * 100 * parallax.get())}vw`;
-  });
+/** A loose garnish. HeroSlider moves it sideways while the slides are swiped (`data-rate`). */
+function ParallaxSprite({ sprite }: { sprite: Sprite }) {
   return (
-    <motion.div aria-hidden className={`pointer-events-none absolute ${sprite.className}`} style={{ x }}>
+    <div aria-hidden data-rate={sprite.rate} className={`pointer-events-none absolute ${sprite.className}`}>
       <FoodImage
         name={sprite.name}
         sizes={SPRITE_SIZES}
         className="h-auto w-full drop-shadow-[0_3px_3px_rgb(42_26_18/0.25)]"
       />
-    </motion.div>
+    </div>
   );
 }

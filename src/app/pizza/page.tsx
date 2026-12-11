@@ -40,7 +40,7 @@ function BuilderFallback() {
           <div className="relative aspect-square w-[min(92vw,37svh)] lg:w-[min(100%,calc(100svh-12rem),38rem)]">
             <div className="absolute inset-0 rounded-full bg-surface" />
             <div className="absolute inset-[3.5%]" style={{ transform: `scale(${SIZE_SCALE.M})` }}>
-              <FoodImage name="crust-classic" sizes="(min-width: 1024px) 640px, 92vw" eager className="h-full w-full" />
+              <FoodImage name="crust-classic" sizes="(min-width: 1024px) 640px, 92vw" priority className="h-full w-full" />
             </div>
           </div>
         </div>

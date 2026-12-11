@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import MotionProvider from "@/components/motion/MotionProvider";
 import CheckoutPage from "./CheckoutPage";
 
 export const metadata: Metadata = {
@@ -21,7 +22,9 @@ export default function Checkout() {
           </Link>
         </div>
       </header>
-      <CheckoutPage />
+      <MotionProvider>
+        <CheckoutPage />
+      </MotionProvider>
     </div>
   );
 }

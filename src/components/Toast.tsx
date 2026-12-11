@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FocusEvent } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 
 export interface ToastMessage {
   /** Changes for every new toast, so a repeated message restarts the timer. */
@@ -45,7 +45,7 @@ function ToastCard({ toast, onDone }: { toast: ToastMessage; onDone: () => void 
   };
 
   return (
-    <motion.div
+    <m.div
       initial={reduce ? false : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: 8 }}
@@ -65,6 +65,6 @@ function ToastCard({ toast, onDone }: { toast: ToastMessage; onDone: () => void 
           {toast.action.label}
         </Link>
       )}
-    </motion.div>
+    </m.div>
   );
 }

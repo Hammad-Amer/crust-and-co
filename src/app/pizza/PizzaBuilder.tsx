@@ -1,6 +1,7 @@
 "use client";
 
 import BuilderShell from "@/components/builder/BuilderShell";
+import MotionProvider from "@/components/motion/MotionProvider";
 import { useBuilderCart } from "@/components/builder/useBuilderCart";
 import PizzaOptions from "@/components/pizza/PizzaOptions";
 import PizzaPreview from "@/components/pizza/PizzaPreview";
@@ -22,13 +23,15 @@ export default function PizzaBuilder({ search }: { search: string }) {
   });
 
   return (
-    <BuilderShell preview={<PizzaPreview config={config} />} {...shell}>
-      <h1 className="font-display text-[2rem] italic leading-tight text-espresso">
-        {editing ? "Edit your pizza" : "Build your pizza"}
-      </h1>
-      <p className="mt-1 max-w-[60ch] font-body text-sm text-espresso/70">{describe(config)}</p>
-      <PizzaOptions config={config} onChange={change} />
-      <Toast toast={toast} onDone={hideToast} />
-    </BuilderShell>
+    <MotionProvider>
+      <BuilderShell preview={<PizzaPreview config={config} />} {...shell}>
+        <h1 className="font-display text-[2rem] italic leading-tight text-espresso">
+          {editing ? "Edit your pizza" : "Build your pizza"}
+        </h1>
+        <p className="mt-1 max-w-[60ch] font-body text-sm text-espresso/70">{describe(config)}</p>
+        <PizzaOptions config={config} onChange={change} />
+        <Toast toast={toast} onDone={hideToast} />
+      </BuilderShell>
+    </MotionProvider>
   );
 }

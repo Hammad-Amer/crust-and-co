@@ -2,134 +2,154 @@
   "cheese-cheddar": {
     "w": 1244,
     "h": 1244,
+    "thumb": 96,
     "sizes": [
       480,
-      960
+      720
     ]
   },
   "cheese-mozzarella": {
     "w": 1239,
     "h": 1239,
+    "thumb": 96,
     "sizes": [
       480,
-      960
+      720
     ]
   },
   "crust-classic": {
     "w": 1227,
     "h": 1227,
+    "thumb": 96,
     "sizes": [
       480,
-      960
+      720
     ]
   },
   "crust-stuffed": {
     "w": 997,
     "h": 997,
+    "thumb": 96,
     "sizes": [
       480,
-      960
+      720
     ]
   },
   "crust-thin": {
     "w": 937,
     "h": 937,
+    "thumb": 96,
     "sizes": [
       480,
-      960
+      720
     ]
   },
   "hero-burger": {
     "w": 718,
     "h": 734,
+    "thumb": 96,
     "sizes": [
       480,
+      720,
       960
     ]
   },
   "hero-pizza": {
     "w": 968,
     "h": 968,
+    "thumb": 96,
     "sizes": [
       480,
+      720,
       960
     ]
   },
   "hero-wings": {
     "w": 897,
     "h": 504,
+    "thumb": 96,
     "sizes": [
       480,
+      720,
       960
     ]
   },
   "patty-beef": {
     "w": 1229,
     "h": 574,
+    "thumb": 96,
     "sizes": [
       480,
-      960
+      720
     ]
   },
   "pizza-base": {
     "w": 1232,
     "h": 1232,
+    "thumb": 96,
     "sizes": [
       480,
-      960
+      720
     ]
   },
   "promo-slice-1": {
     "w": 1178,
     "h": 1178,
+    "thumb": 96,
     "sizes": [
       480,
-      960
+      720
     ]
   },
   "promo-slice-2": {
     "w": 1154,
     "h": 1154,
+    "thumb": 96,
     "sizes": [
       480,
-      960
+      720
     ]
   },
   "sauce-bbq": {
     "w": 1181,
     "h": 1181,
+    "thumb": 96,
     "sizes": [
       480,
-      960
+      720
     ]
   },
   "sauce-garlic": {
     "w": 1194,
     "h": 1194,
+    "thumb": 96,
     "sizes": [
       480,
-      960
+      720
     ]
   },
   "sauce-pesto": {
     "w": 1203,
     "h": 1203,
+    "thumb": 96,
     "sizes": [
       480,
-      960
+      720
     ]
   },
   "sauce-tomato": {
     "w": 950,
     "h": 950,
+    "thumb": 96,
     "sizes": [
       480,
-      960
+      720
     ]
   },
   "top-basil": {
     "w": 879,
     "h": 879,
+    "thumb": 96,
     "sizes": [
       160,
       320
@@ -138,6 +158,7 @@
   "top-chicken": {
     "w": 927,
     "h": 927,
+    "thumb": 96,
     "sizes": [
       160,
       320
@@ -146,6 +167,7 @@
   "top-corn": {
     "w": 612,
     "h": 612,
+    "thumb": 96,
     "sizes": [
       160,
       320
@@ -154,6 +176,7 @@
   "top-green-pepper": {
     "w": 1091,
     "h": 1091,
+    "thumb": 96,
     "sizes": [
       160,
       320
@@ -162,6 +185,7 @@
   "top-jalapeno": {
     "w": 688,
     "h": 688,
+    "thumb": 96,
     "sizes": [
       160,
       320
@@ -170,6 +194,7 @@
   "top-mushroom": {
     "w": 1176,
     "h": 1176,
+    "thumb": 96,
     "sizes": [
       160,
       320
@@ -178,6 +203,7 @@
   "top-olive": {
     "w": 1014,
     "h": 1014,
+    "thumb": 96,
     "sizes": [
       160,
       320
@@ -186,6 +212,7 @@
   "top-pepperoni": {
     "w": 787,
     "h": 787,
+    "thumb": 96,
     "sizes": [
       160,
       320
@@ -194,6 +221,7 @@
   "top-red-onion": {
     "w": 1069,
     "h": 1069,
+    "thumb": 96,
     "sizes": [
       160,
       320
@@ -202,6 +230,7 @@
   "top-sausage": {
     "w": 1022,
     "h": 1022,
+    "thumb": 96,
     "sizes": [
       160,
       320

@@ -1,7 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import { AnimatePresence, motion, useReducedMotion, type Transition } from "motion/react";
+import { AnimatePresence, m, useReducedMotion, type Transition } from "motion/react";
 import FoodImage from "@/components/FoodImage";
 import { computeStack, layersFor, thicknessOf, type BurgerLayer } from "@/lib/burger-stack";
 import type { BurgerConfig } from "@/lib/catalog";
@@ -17,8 +17,8 @@ const STACK_WIDTH = 0.7;
 const STACK_BASE = 0.085;
 
 const LAYER_SIZES = "(min-width: 1024px) 420px, 65vw";
-/** Thumbnail hint: picks the small variant of every layer. */
-const THUMB_SIZES = "64px";
+/** Layers on screen in every build at first paint: loaded eagerly; the rest load lazily. */
+const EAGER_LAYERS = new Set(["bun-bottom", "patty-1", "bun-top"]);
 
 const RISE: Transition = { type: "spring", stiffness: 260, damping: 30 };
 const DROP: Transition = { type: "spring", stiffness: 420, damping: 26 };
@@ -31,7 +31,7 @@ const round = (v: number, digits: number) => Math.round(v * 10 ** digits) / 10 *
 const pct = (v: number) => `${round(v * 100, 2)}%`;
 
 /**
- * Side-on burger preview. `static` renders a still thumbnail: no animation, lazy small images, pure render.
+ * Side-on burger preview. `static` renders a still thumbnail: no animation, lazy thumbnail-size images, pure render.
  */
 export default function BurgerPreview({ config, static: still = false }: { config: BurgerConfig; static?: boolean }) {
   const reduce = useReducedMotion() ?? false;
@@ -58,7 +58,7 @@ export default function BurgerPreview({ config, static: still = false }: { confi
                 {photos && layer.kind !== "sauce" ? (
                   <FoodImage
                     name={layer.image}
-                    sizes={THUMB_SIZES}
+                    thumb
                     className="absolute left-0 top-1/2 w-full -translate-y-1/2"
                   />
                 ) : (
@@ -85,7 +85,7 @@ export default function BurgerPreview({ config, static: still = false }: { confi
         {layers.map((layer, z) => (
           // Stage-sized wrapper: its translateY % is of the (square) stage, so a layer's height in the stack
           // is a pure transform and springs when layers below it come or go.
-          <motion.div
+          <m.div
             key={layer.id}
             className="pointer-events-none absolute inset-0"
             style={{ zIndex: z + 1 }}
@@ -94,7 +94,7 @@ export default function BurgerPreview({ config, static: still = false }: { confi
             transition={t(RISE)}
           >
             <div className="absolute" style={layerBox(layer)}>
-              <motion.div
+              <m.div
                 className="h-full w-full drop-shadow-[0_1.5px_1.5px_rgb(42_26_18/0.22)]"
                 initial={{ y: -40, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
@@ -102,9 +102,9 @@ export default function BurgerPreview({ config, static: still = false }: { confi
                 transition={t(DROP)}
               >
                 <LayerArt layer={layer} photo={photos} t={t} />
-              </motion.div>
+              </m.div>
             </div>
-          </motion.div>
+          </m.div>
         ))}
       </AnimatePresence>
     </div>
@@ -134,7 +134,7 @@ function LayerArt({
   const key = `${photo && layer.kind !== "sauce" ? "photo" : "art"}-${layer.image}-${layer.sauce ?? ""}`;
   return (
     <AnimatePresence initial={false}>
-      <motion.div
+      <m.div
         key={key}
         className="absolute inset-0"
         initial={{ opacity: 0.4, scale: 0.97 }}
@@ -146,13 +146,13 @@ function LayerArt({
           <FoodImage
             name={layer.image}
             sizes={LAYER_SIZES}
-            eager
+            eager={EAGER_LAYERS.has(layer.id)}
             className="absolute left-0 top-1/2 w-full -translate-y-1/2"
           />
         ) : (
           <BurgerPlaceholder layer={layer} />
         )}
-      </motion.div>
+      </m.div>
     </AnimatePresence>
   );
 }

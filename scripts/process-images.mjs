@@ -11,8 +11,22 @@ const RAW = path.join(root, "assets-raw");
 const OUT = path.join(root, "public", "food");
 const MANIFEST = path.join(root, "src", "generated", "food-manifest.json");
 
-const DEFAULT_SIZES = [480, 960];
-const TOPPING_SIZES = [160, 320];
+/** Tiny variant for option chips and cart thumbnails (a 32 px chip at 3x, zoomed 1.15). */
+const THUMB = 96;
+const THUMB_WEBP = { quality: 75, alphaQuality: 80 };
+/**
+ * Widths and WebP settings per kind of image:
+ * - toppings are small sprites;
+ * - hero photos get a 960 for big desktop screens;
+ * - everything else is a full-size layer (pizza bases, sauces, cheeses, burger layers, promo art): its largest
+ *   variant is 720, which covers the ~350 px builder stage on a phone, at a lower quality the layering hides.
+ */
+const PROFILES = {
+  topping: { sizes: [160, 320], webp: { quality: 80, alphaQuality: 90 } },
+  hero: { sizes: [480, 720, 960], webp: { quality: 78, alphaQuality: 85 } },
+  layer: { sizes: [480, 720], webp: { quality: 72, alphaQuality: 80 } },
+};
+const profileOf = (name) => (name.startsWith("top-") ? "topping" : name.startsWith("hero-") ? "hero" : "layer");
 const ALIASES = { "burger-patty": "patty-beef" };
 const NO_PAD = [
   "bun-", "patty-", "cheese-cheddar-slice", "cheese-swiss-slice", "lettuce", "tomato",
@@ -77,20 +91,20 @@ for (const file of files) {
 
     // Materialize once so each resize starts from the same pixels.
     const prepared = await img.png().toBuffer();
-    const sizes = name.startsWith("top-") ? TOPPING_SIZES : DEFAULT_SIZES;
-    manifest[name] = { w, h, sizes };
+    const { sizes, webp } = PROFILES[profileOf(name)];
+    manifest[name] = { w, h, thumb: THUMB, sizes };
 
     const bytes = {};
-    for (const size of sizes) {
+    for (const [size, settings] of [[THUMB, THUMB_WEBP], ...sizes.map((s) => [s, webp])]) {
       const outFile = path.join(OUT, `${name}-${size}.webp`);
       produced.add(path.basename(outFile));
       await sharp(prepared)
         .resize({ width: size, withoutEnlargement: false })
-        .webp({ quality: 80, alphaQuality: 90, effort: 5 })
+        .webp({ ...settings, effort: 6 })
         .toFile(outFile);
       bytes[size] = fs.statSync(outFile).size;
     }
-    rows.push({ name, w, h, sizes, bSm: bytes[sizes[0]], bLg: bytes[sizes[1]] });
+    rows.push({ name, w, h, sizes, bThumb: bytes[THUMB], bSm: bytes[sizes[0]], bLg: bytes[sizes.at(-1)] });
     if (name.startsWith("top-") && bytes[sizes[0]] > TOPPING_WARN_BYTES) {
       console.warn(
         `WARN: ${name}-${sizes[0]}.webp is ${(bytes[sizes[0]] / 1024).toFixed(1)} KB (> ${TOPPING_WARN_BYTES / 1024} KB)`,
@@ -109,14 +123,23 @@ for (const f of fs.readdirSync(OUT)) {
 const sorted = Object.fromEntries(Object.entries(manifest).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
 fs.writeFileSync(MANIFEST, JSON.stringify(sorted, null, 2) + "\n");
 
-console.log("name".padEnd(24), "trimmed".padEnd(11), "sizes".padEnd(10), "sm KB".padStart(8), "lg KB".padStart(8));
+const kb = (b) => (b / 1024).toFixed(1).padStart(8);
+console.log(
+  "name".padEnd(24),
+  "trimmed".padEnd(11),
+  "sizes".padEnd(14),
+  "thumb KB".padStart(8),
+  "sm KB".padStart(8),
+  "lg KB".padStart(8),
+);
 for (const r of rows) {
   console.log(
     r.name.padEnd(24),
     `${r.w}x${r.h}`.padEnd(11),
-    r.sizes.join("/").padEnd(10),
-    (r.bSm / 1024).toFixed(1).padStart(8),
-    (r.bLg / 1024).toFixed(1).padStart(8),
+    r.sizes.join("/").padEnd(14),
+    kb(r.bThumb),
+    kb(r.bSm),
+    kb(r.bLg),
   );
 }
 console.log(`\n${rows.length} images, ${produced.size} files -> public/food, manifest -> src/generated`);

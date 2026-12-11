@@ -2,8 +2,8 @@
 
 import dynamic from "next/dynamic";
 import { startTransition, useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
-import { useMotionValue, useScroll } from "motion/react";
 import HeroSlide, { type HeroSlideData } from "./HeroSlide";
+import { loadMotionFeatures } from "@/components/motion/load-features";
 import { useMediaQuery } from "@/components/useMediaQuery";
 
 // The sheet is only needed after a tap on the wings slide: keep it out of the first-load bundle,
@@ -12,6 +12,46 @@ const loadSheet = () => import("./WingsSoonSheet");
 const WingsSoonSheet = dynamic(loadSheet);
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
+
+const round = (v: number) => Math.round(v * 100) / 100;
+
+/**
+ * Moves each slide's garnishes (`[data-rate]`) sideways as the slides scroll, so they lead and trail their
+ * slide: a sprite is offset by -local × rate × 100vw, where local is -1 while its slide waits to the right,
+ * 0 centred and 1 once swiped past. Transform only, at most once per frame; nothing on the server.
+ */
+function trackParallax(root: HTMLElement): () => void {
+  const slides = Array.from(root.querySelectorAll<HTMLElement>("[data-index]"));
+  const sprites = slides.flatMap((slide) =>
+    Array.from(slide.querySelectorAll<HTMLElement>("[data-rate]"), (el) => ({
+      el,
+      index: Number(slide.dataset.index),
+      rate: Number(el.dataset.rate),
+    })),
+  );
+  let frame = 0;
+  const update = () => {
+    frame = 0;
+    const max = root.scrollWidth - root.clientWidth;
+    const position = max > 0 ? (root.scrollLeft / max) * (slides.length - 1) : 0;
+    for (const s of sprites) {
+      const x = round(-(position - s.index) * s.rate * 100);
+      s.el.style.transform = x === 0 ? "" : `translateX(${x}vw)`;
+    }
+  };
+  const onScroll = () => {
+    frame ||= requestAnimationFrame(update);
+  };
+  update();
+  root.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  return () => {
+    cancelAnimationFrame(frame);
+    root.removeEventListener("scroll", onScroll);
+    window.removeEventListener("resize", onScroll);
+    for (const s of sprites) s.el.style.transform = "";
+  };
+}
 
 /**
  * Full-width, swipeable hero. Native scroll-snap does the swiping (so it works before hydration and without JS);
@@ -23,12 +63,13 @@ export default function HeroSlider({ slides }: { slides: HeroSlideData[] }) {
   const [sheetMounted, setSheetMounted] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
 
-  const { scrollXProgress } = useScroll({ container: scroller });
-  const parallax = useMotionValue(0);
+  // Parallax garnishes, off with reduced motion (and on the server).
   const reduce = useMediaQuery(REDUCED);
   useEffect(() => {
-    parallax.set(reduce ? 0 : 1);
-  }, [reduce, parallax]);
+    const root = scroller.current;
+    if (!root || reduce) return;
+    return trackParallax(root);
+  }, [reduce]);
 
   // The active dot follows whichever slide is mostly in view.
   useEffect(() => {
@@ -68,7 +109,10 @@ export default function HeroSlider({ slides }: { slides: HeroSlideData[] }) {
     });
   }, []);
   const closeWings = useCallback(() => setSheetOpen(false), []);
-  const preloadWings = useCallback(() => void loadSheet(), []);
+  const preloadWings = useCallback(() => {
+    void loadSheet();
+    void loadMotionFeatures();
+  }, []);
 
   const count = slides.length;
 
@@ -84,8 +128,6 @@ export default function HeroSlider({ slides }: { slides: HeroSlideData[] }) {
               slide={slide}
               index={i}
               count={count}
-              progress={scrollXProgress}
-              parallax={parallax}
               active={i === active}
               onWings={openWings}
               onWingsIntent={preloadWings}

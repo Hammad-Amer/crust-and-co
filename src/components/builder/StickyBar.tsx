@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { animate, useReducedMotion } from "motion/react";
+import { useReducedMotion } from "motion/react";
 import { formatPrice } from "@/lib/pricing";
 
 interface StickyBarProps {
@@ -43,7 +43,14 @@ export default function StickyBar({ totalCents, discountCents, ctaLabel, onAdd, 
   );
 }
 
-/** Counts from the previous total to the new one. Text is written imperatively so React never fights the tween. */
+const COUNT_MS = 350;
+/** Ease-out cubic: fast start, gentle landing. */
+const easeOut = (t: number) => 1 - (1 - t) ** 3;
+
+/**
+ * Counts from the previous total to the new one over ~350 ms. Text is written imperatively so React never
+ * fights the tween (a few lines of requestAnimationFrame rather than the animation library's `animate`).
+ */
 function AnimatedPrice({ cents }: { cents: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   const prev = useRef(cents);
@@ -59,15 +66,16 @@ function AnimatedPrice({ cents }: { cents: number }) {
       el.textContent = formatPrice(cents);
       return;
     }
-    const controls = animate(from, cents, {
-      duration: 0.35,
-      ease: "easeOut",
-      onUpdate: (v) => {
-        el.textContent = formatPrice(Math.round(v));
-      },
-    });
+    let start: number | undefined;
+    const tick = (now: number) => {
+      start ??= now;
+      const t = Math.min(1, (now - start) / COUNT_MS);
+      el.textContent = formatPrice(Math.round(from + (cents - from) * easeOut(t)));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    let frame = requestAnimationFrame(tick);
     return () => {
-      controls.stop();
+      cancelAnimationFrame(frame);
       el.textContent = formatPrice(cents);
     };
   }, [cents, reduce]);

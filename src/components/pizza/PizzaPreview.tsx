@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { AnimatePresence, motion, useReducedMotion, type Transition } from "motion/react";
+import { AnimatePresence, m, useReducedMotion, type Transition } from "motion/react";
 import FoodImage from "@/components/FoodImage";
 import { CRUSTS, PIZZA_CHEESES, SAUCES, SIZE_SCALE, type Crust, type PizzaConfig, type PizzaTopping } from "@/lib/catalog";
 import { foodRatio } from "@/lib/food";
@@ -12,14 +12,13 @@ import { placeToppings } from "@/lib/scatter";
 const SAUCE_DIAMETER: Record<Crust, number> = { classic: 0.8, thin: 0.88, stuffed: 0.76 };
 const CHEESE_OF_SAUCE = 0.94;
 /** Topping sprite width, % of the stage. */
-const TOPPING_WIDTH: Partial<Record<PizzaTopping, number>> = { corn: 9, sausage: 10, basil: 11 };
+/** Olives read large and dark against the cheese, so they sit a little smaller. */
+const TOPPING_WIDTH: Partial<Record<PizzaTopping, number>> = { corn: 9, olive: 9.5, sausage: 10, basil: 11 };
 const DEFAULT_TOPPING_WIDTH = 12;
 const EXTRA_CHEESE_ROTATION = 137;
 
 const BASE_SIZES = "(min-width: 1024px) 640px, 92vw";
 const TOPPING_SIZES = "(min-width: 1024px) 80px, 12vw";
-/** Thumbnail hint: picks the small variant of every layer. */
-const THUMB_SIZES = "64px";
 const TOPPING_SHADOW = "drop-shadow(0 2px 2px rgb(0 0 0 / .25))";
 
 const FADE: Transition = { duration: 0.22, ease: "easeOut" };
@@ -39,7 +38,7 @@ const imageOf = <T extends string>(opts: { id: T; image?: string }[], id: T) =>
   opts.find((o) => o.id === id)?.image;
 
 /**
- * Layered pizza preview. `static` renders a still thumbnail: no animation, lazy small images, pure render.
+ * Layered pizza preview. `static` renders a still thumbnail: no animation, lazy thumbnail-size images, pure render.
  */
 export default function PizzaPreview({ config, static: still = false }: { config: PizzaConfig; static?: boolean }) {
   const reduce = useReducedMotion() ?? false;
@@ -71,15 +70,15 @@ export default function PizzaPreview({ config, static: still = false }: { config
     return (
       <div role="img" aria-label={describe(config)} className="relative aspect-square w-full select-none">
         <div className="absolute inset-0" style={{ transform: `scale(${SIZE_SCALE[config.size]})` }}>
-          {crustImage && <FoodImage name={crustImage} sizes={THUMB_SIZES} className="absolute inset-0 h-full w-full" />}
+          {crustImage && <FoodImage name={crustImage} thumb className="absolute inset-0 h-full w-full" />}
           <div className="absolute inset-0" style={{ transform: `scale(${sauceD})` }}>
-            {sauceImage && <FoodImage name={sauceImage} sizes={THUMB_SIZES} className="absolute inset-0 h-full w-full" />}
+            {sauceImage && <FoodImage name={sauceImage} thumb className="absolute inset-0 h-full w-full" />}
             <div className="absolute inset-0" style={{ transform: `scale(${CHEESE_OF_SAUCE})` }}>
-              {cheeseImage && <FoodImage name={cheeseImage} sizes={THUMB_SIZES} className="absolute inset-0 h-full w-full" />}
+              {cheeseImage && <FoodImage name={cheeseImage} thumb className="absolute inset-0 h-full w-full" />}
               {cheeseImage && config.extraCheese && (
                 <FoodImage
                   name={cheeseImage}
-                  sizes={THUMB_SIZES}
+                  thumb
                   className="absolute inset-0 h-full w-full opacity-90"
                   style={{ transform: `rotate(${EXTRA_CHEESE_ROTATION}deg)` }}
                 />
@@ -101,7 +100,7 @@ export default function PizzaPreview({ config, static: still = false }: { config
                 >
                   <FoodImage
                     name={name}
-                    sizes={THUMB_SIZES}
+                    thumb
                     className="h-full w-full"
                     style={{ transform: `rotate(${p.rotation}deg) scale(${p.scale})` }}
                   />
@@ -116,7 +115,7 @@ export default function PizzaPreview({ config, static: still = false }: { config
 
   return (
     <div role="img" aria-label={describe(config)} className="relative aspect-square w-full select-none">
-      <motion.div
+      <m.div
         className="absolute inset-0"
         initial={false}
         animate={{ scale: SIZE_SCALE[config.size] }}
@@ -124,7 +123,7 @@ export default function PizzaPreview({ config, static: still = false }: { config
       >
         <AnimatePresence initial={false}>
           {crustImage && (
-            <motion.div
+            <m.div
               key={crustImage}
               className="absolute inset-0"
               initial={{ opacity: 0 }}
@@ -132,13 +131,13 @@ export default function PizzaPreview({ config, static: still = false }: { config
               exit={{ opacity: 0 }}
               transition={t(FADE)}
             >
-              <FoodImage name={crustImage} sizes={BASE_SIZES} eager className="h-full w-full" />
-            </motion.div>
+              <FoodImage name={crustImage} sizes={BASE_SIZES} priority className="h-full w-full" />
+            </m.div>
           )}
         </AnimatePresence>
 
         {/* Sauce disc; cheese sits inside it at CHEESE_OF_SAUCE. */}
-        <motion.div
+        <m.div
           className="absolute inset-0"
           initial={false}
           animate={{ scale: sauceD }}
@@ -162,7 +161,7 @@ export default function PizzaPreview({ config, static: still = false }: { config
               )}
             </CrossFade>
           </div>
-        </motion.div>
+        </m.div>
 
         <div className="absolute inset-0">
           <AnimatePresence>
@@ -172,7 +171,7 @@ export default function PizzaPreview({ config, static: still = false }: { config
               return (
                 // Stage-sized wrapper: translate % is of the stage, so the piece's offset from the centre
                 // is a pure transform and glides (or snaps, with reduced motion) when the crust changes.
-                <motion.div
+                <m.div
                   key={p.key}
                   className="pointer-events-none absolute inset-0"
                   initial={false}
@@ -183,7 +182,7 @@ export default function PizzaPreview({ config, static: still = false }: { config
                     className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
                     style={{ width: `${width}%`, aspectRatio: `1 / ${foodRatio(name)}` }}
                   >
-                    <motion.div
+                    <m.div
                       className="h-full w-full"
                       initial={{ y: -24, scale: p.enterScale, rotate: p.rotation, opacity: 0 }}
                       animate={{
@@ -201,14 +200,14 @@ export default function PizzaPreview({ config, static: still = false }: { config
                         className="h-full w-full"
                         style={{ filter: TOPPING_SHADOW }}
                       />
-                    </motion.div>
+                    </m.div>
                   </div>
-                </motion.div>
+                </m.div>
               );
             })}
           </AnimatePresence>
         </div>
-      </motion.div>
+      </m.div>
     </div>
   );
 }
@@ -226,7 +225,7 @@ function CrossFade({
   return (
     <AnimatePresence initial={false}>
       {layerKey && (
-        <motion.div
+        <m.div
           key={layerKey}
           className="absolute inset-0"
           initial={{ opacity: 0, scale: 0.94 }}
@@ -235,7 +234,7 @@ function CrossFade({
           transition={t(FADE)}
         >
           {children}
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

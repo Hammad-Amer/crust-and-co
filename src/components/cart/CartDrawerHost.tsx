@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { loadMotionFeatures } from "@/components/motion/load-features";
 import { useCartHydrated } from "@/store/cart";
 import { useUI } from "@/store/ui";
 
@@ -19,6 +20,11 @@ export default function CartDrawerHost() {
   const pathname = usePathname();
   // Settles on page load, so the drawer opens straight onto the lines rather than a skeleton.
   const hydrated = useCartHydrated();
+
+  // Fetch the sheet's animation code alongside the drawer's own chunk, not after it.
+  useEffect(() => {
+    if (warm) void loadMotionFeatures();
+  }, [warm]);
 
   // Close only when the pathname actually changes: not on mount, nor when effects re-run (StrictMode, a reveal).
   const lastPath = useRef(pathname);

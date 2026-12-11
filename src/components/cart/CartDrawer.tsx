@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useId, useRef } from "react";
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import Sheet from "@/components/Sheet";
 import { cartCount, useCart } from "@/store/cart";
 import { cartTrigger } from "@/store/ui";
@@ -52,7 +52,7 @@ export default function CartDrawer({
         </p>
       </header>
 
-      <motion.div layoutScroll className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6">
+      <m.div layoutScroll className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6">
         {!hydrated ? (
           <CartSkeleton />
         ) : count === 0 ? (
@@ -60,7 +60,7 @@ export default function CartDrawer({
         ) : (
           <CartList onEdit={onClose} onRemoved={focusHeading} />
         )}
-      </motion.div>
+      </m.div>
 
       {hydrated && count > 0 && (
         <footer className="shrink-0 border-t border-espresso/10 px-6 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 md:pb-6">

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion, type Transition } from "motion/react";
+import { AnimatePresence, m, useReducedMotion, type Transition } from "motion/react";
 import { cartLines, useCart } from "@/store/cart";
 import CartLine from "./CartLine";
 
@@ -35,7 +35,7 @@ export function CartList({
     <ul className="relative divide-y divide-espresso/10">
       <AnimatePresence initial={false} mode="popLayout">
         {lines.map((line) => (
-          <motion.li
+          <m.li
             key={line.id}
             layout={reduce ? false : "position"}
             exit={{ opacity: 0, x: reduce ? 0 : 40 }}
@@ -43,7 +43,7 @@ export function CartList({
             className="bg-cream"
           >
             <CartLine line={line} onEdit={onEdit} onRemove={onRemove} />
-          </motion.li>
+          </m.li>
         ))}
       </AnimatePresence>
     </ul>

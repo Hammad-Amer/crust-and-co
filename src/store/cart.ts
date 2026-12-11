@@ -3,7 +3,7 @@ import { create } from "zustand";
 import { persist, type PersistStorage } from "zustand/middleware";
 import { DEALS, type DealId, type ItemConfig } from "@/lib/catalog";
 import { linePrice } from "@/lib/pricing";
-import { itemConfigSchema } from "@/lib/schemas";
+import { parseItemConfig } from "@/lib/config-guard";
 import { uuid } from "@/lib/uuid";
 
 export interface CartItem {
@@ -34,10 +34,10 @@ export function sanitizeItems(raw: unknown): CartItem[] {
     const { id, config, dealId, quantity } = r as Record<string, unknown>;
     if (typeof id !== "string" || !id) continue;
     if (typeof quantity !== "number" || !Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QTY) continue;
-    const parsed = itemConfigSchema.safeParse(config);
-    if (!parsed.success) continue;
+    const parsed = parseItemConfig(config);
+    if (!parsed) continue;
     if (dealId !== undefined && !(typeof dealId === "string" && Object.prototype.hasOwnProperty.call(DEALS, dealId))) continue;
-    const item: CartItem = { id, config: parsed.data, quantity };
+    const item: CartItem = { id, config: parsed, quantity };
     if (dealId !== undefined) item.dealId = dealId as DealId;
     out.push(item);
   }

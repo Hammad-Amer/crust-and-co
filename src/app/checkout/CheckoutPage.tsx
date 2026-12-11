@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { flushSync } from "react-dom";
-import { motion, useReducedMotion } from "motion/react";
+import { m, useReducedMotion } from "motion/react";
 import DealBadge from "@/components/builder/DealBadge";
 import CartSummary from "@/components/cart/CartSummary";
 import { DEALS, DELIVERY_FEE_CENTS, FREE_DELIVERY_FROM_CENTS } from "@/lib/catalog";
@@ -358,13 +358,13 @@ function TextField({
 function Reveal({ children }: { children: ReactNode }) {
   const reduce = useReducedMotion() ?? false;
   return (
-    <motion.div
+    <m.div
       initial={reduce ? false : { opacity: 0, y: -6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2, ease: "easeOut" }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -402,7 +402,7 @@ function FulfilmentToggle({ value, onChange }: { value: Fulfilment; onChange: (v
                 className="sr-only"
               />
               {selected && (
-                <motion.span
+                <m.span
                   aria-hidden
                   layoutId={`${id}-pill`}
                   transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 40 }}

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, type KeyboardEvent, type ReactNode, type RefObject } from "react";
-import { AnimatePresence, motion, useReducedMotion, type Transition } from "motion/react";
+import { AnimatePresence, m, useReducedMotion, type Transition } from "motion/react";
+import MotionProvider from "@/components/motion/MotionProvider";
 import { useMediaQuery } from "@/components/useMediaQuery";
 
 const SLIDE: Transition = { type: "spring", stiffness: 380, damping: 36 };
@@ -67,7 +68,11 @@ export default function Sheet({ open, onClose, returnFocusTo, ...panel }: SheetP
     };
   }, [open, onClose, returnFocusTo]);
 
-  return <AnimatePresence>{open && <Panel onClose={onClose} {...panel} />}</AnimatePresence>;
+  return (
+    <MotionProvider>
+      <AnimatePresence>{open && <Panel onClose={onClose} {...panel} />}</AnimatePresence>
+    </MotionProvider>
+  );
 }
 
 function Panel({
@@ -110,7 +115,7 @@ function Panel({
 
   return (
     <div className={`fixed inset-0 z-50 flex ${LAYOUT[side].frame}`}>
-      <motion.div
+      <m.div
         aria-hidden
         className="absolute inset-0 bg-espresso/45"
         initial={{ opacity: 0 }}
@@ -119,7 +124,7 @@ function Panel({
         transition={t(FADE)}
         onClick={onClose}
       />
-      <motion.div
+      <m.div
         ref={panel}
         role="dialog"
         aria-modal="true"
@@ -144,7 +149,7 @@ function Panel({
           </svg>
         </button>
         {children}
-      </motion.div>
+      </m.div>
     </div>
   );
 }
