@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRef } from "react";
 import FoodImage from "@/components/FoodImage";
 import { DEALS, type BurgerConfig, type PizzaConfig } from "@/lib/catalog";
-import { hasFood } from "@/lib/food";
+import { foodRatio, hasFood } from "@/lib/food";
 import { useTilt } from "./useTilt";
 
 // Fallback art, only fetched if a hero photo is missing from the manifest.
@@ -84,6 +84,11 @@ interface HeroSlideProps {
   index: number;
   count: number;
   active: boolean;
+  /**
+   * Hold back this slide's photos (an off-screen slide before the visitor shows any interest in the slider):
+   * the art keeps its box, the garnishes are left out, and nothing is downloaded yet.
+   */
+  deferArt?: boolean;
   /** Opens the wings sheet; gets the button so focus can return to it when the sheet closes. */
   onWings: (trigger: HTMLElement) => void;
   onWingsIntent: () => void;
@@ -94,6 +99,7 @@ export default function HeroSlide({
   index,
   count,
   active,
+  deferArt = false,
   onWings,
   onWingsIntent,
 }: HeroSlideProps) {
@@ -123,7 +129,7 @@ export default function HeroSlide({
           />
 
           {SPRITES[slide.id]
-            .filter((s) => hasFood(s.name))
+            .filter((s) => !deferArt && hasFood(s.name))
             .map((s, i) => (
               <ParallaxSprite key={i} sprite={s} />
             ))}
@@ -132,7 +138,7 @@ export default function HeroSlide({
             <div aria-hidden className={`absolute ${SHADOW[slide.id]}`} />
             <div className="hero-float">
               <div ref={art} className="will-change-transform">
-                <SlideArt slide={slide} priority={first} />
+                <SlideArt slide={slide} priority={first} defer={deferArt} />
               </div>
             </div>
           </div>
@@ -171,9 +177,20 @@ export default function HeroSlide({
   );
 }
 
-function SlideArt({ slide, priority }: { slide: HeroSlideData; priority: boolean }) {
+function SlideArt({ slide, priority, defer }: { slide: HeroSlideData; priority: boolean; defer: boolean }) {
   const width = ART_WIDTH[slide.id];
   if (hasFood(slide.art)) {
+    if (defer) {
+      // Same box as the photo (FoodImage's 100 × h attributes with h-auto), so swapping it in shifts nothing.
+      return (
+        <div
+          role="img"
+          aria-label={slide.alt}
+          className={`block ${width}`}
+          style={{ aspectRatio: `100 / ${Math.round(100 * foodRatio(slide.art))}` }}
+        />
+      );
+    }
     return (
       <FoodImage
         name={slide.art}

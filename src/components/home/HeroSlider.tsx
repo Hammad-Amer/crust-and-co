@@ -63,13 +63,20 @@ export default function HeroSlider({ slides }: { slides: HeroSlideData[] }) {
   const [sheetMounted, setSheetMounted] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
 
-  // Parallax garnishes, off with reduced motion (and on the server).
+  // Slides 2+ sit just off screen, well inside the browser's lazy-load distance, so `loading="lazy"` alone would
+  // still fetch them at first paint and compete with the first slide's photo. They render their photos only
+  // once the visitor shows interest in the slider: a pointer over or on it, focus inside it (keyboard), or a
+  // scroll (swipe, dots, arrows). False on the server and the first client render, so hydration matches.
+  const [showAllArt, setShowAllArt] = useState(false);
+  const wantArt = useCallback(() => setShowAllArt(true), []);
+
+  // Parallax garnishes, off with reduced motion (and on the server). Re-collected once the deferred garnishes mount.
   const reduce = useMediaQuery(REDUCED);
   useEffect(() => {
     const root = scroller.current;
     if (!root || reduce) return;
     return trackParallax(root);
-  }, [reduce]);
+  }, [reduce, showAllArt]);
 
   // The active dot follows whichever slide is mostly in view.
   useEffect(() => {
@@ -117,9 +124,17 @@ export default function HeroSlider({ slides }: { slides: HeroSlideData[] }) {
   const count = slides.length;
 
   return (
-    <section aria-roledescription="carousel" aria-label="Build your own" className="relative">
+    <section
+      aria-roledescription="carousel"
+      aria-label="Build your own"
+      className="relative"
+      onPointerEnter={showAllArt ? undefined : wantArt}
+      onPointerDown={showAllArt ? undefined : wantArt}
+      onFocus={showAllArt ? undefined : wantArt}
+    >
       <div
         ref={scroller}
+        onScroll={showAllArt ? undefined : wantArt}
         className="flex h-[calc(100svh-10rem)] min-h-[30rem] snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] md:h-[calc(100svh-3.5rem-4.5rem)] md:max-h-[46rem] md:min-h-[34rem] [&::-webkit-scrollbar]:hidden"
       >
         {slides.map((slide, i) => (
@@ -129,6 +144,7 @@ export default function HeroSlider({ slides }: { slides: HeroSlideData[] }) {
               index={i}
               count={count}
               active={i === active}
+              deferArt={i > 0 && !showAllArt}
               onWings={openWings}
               onWingsIntent={preloadWings}
             />
