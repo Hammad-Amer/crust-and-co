@@ -8,7 +8,7 @@ in a database and confirmed with an order number.
 It is built to feel premium and stay light on a phone: the food is made of small compressed photo layers moved
 with transforms only, everything works without animation, and the menu is usable with reduced motion turned on.
 
-**Live demo:** coming soon (Task 13)
+**Live demo:** <https://crust-and-co-omega.vercel.app>
 
 > **Test orders only.** Checkout takes no payment. An order is saved so you can see it confirmed, and nothing is
 > charged.
